@@ -11,6 +11,12 @@
 - **Exact answers in New Quizzes fill in the blank.** A typed blank with one accepted answer is now marked right only on an exact match instead of allowing one typo, the same as Classic Quizzes. List any spellings you accept as extra answers.
 - **Canvas Extractor Tools documents.** A quiz questions document from the extractor is split by quiz title, not by module heading. Its notes about images and equations appear under "To do in Canvas", and empty "No answer text provided." answers are left out.
 
+**Copy quizzes out of a Canvas course (step 1, Option B)**
+
+- **Extract quizzes from a Canvas course.** Step 1 is now "Choose the quiz questions", with two options. Option A is the Google Doc, as before. Option B lists a course's quizzes, Classic and New, with their module and whether each is a survey. Tick the ones you want and the app copies their questions into a new Google Doc in your My Drive, in the template layout, then opens it in step 2. Nothing in Canvas changes. This is the quiz extraction from Canvas Extractor Tools, built in.
+- **Second copies.** Uploading the quizzes back to the course they came from makes second copies; the app reminds you of this.
+- **Item banks.** Questions drawn from an item bank or question group are not all copied. The Doc says which quizzes to check in Canvas.
+
 **A person confirms before anything reaches Canvas**
 
 - **"Confirm your review" before Upload to Canvas.** Upload to Canvas stays off until you tick "I checked every question, answer and point value against the original." It unticks itself, and says so, if the questions, the quizzes chosen or their quiz types change afterwards; a retry of failed courses keeps the tick. Pressing Upload to Canvas while the box is the only thing missing takes you to the box. This replaces the per-quiz sign-off in step 3, and step 3 shows "Review before upload" until the box is ticked.

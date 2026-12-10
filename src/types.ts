@@ -8,6 +8,15 @@ import type { TabInfo } from '../electron/ipc/docLines'
 
 export type { CourseRunStatus, DocLine, ParseResult, Question, QuizEngine, TabInfo, ProgressEvent }
 
+/** One quiz in a course, for step 1's Option B list. */
+export interface ExtractQuiz {
+  key: string
+  title: string
+  kind: 'classic' | 'new'
+  module: string | null
+  survey: 'survey' | 'graded_survey' | null
+}
+
 export interface CourseChoice {
   id: string
   name: string
@@ -182,6 +191,17 @@ declare global {
         currentRun(): Promise<CurrentRun | null>
         stopAfterCourse(jobId: string): Promise<void>
         onProgress(callback: (p: ProgressEvent & { jobId?: string }) => void): () => void
+      }
+      /** Step 1, Option B: read a course's quizzes into a new Google Doc. Read-only in Canvas. */
+      extract: {
+        listQuizzes(courseId: string): Promise<{ ok: true; quizzes: ExtractQuiz[] } | { ok: false; message: string }>
+        toDoc(args: { courseId: string; keys: string[]; jobId: string }): Promise<
+          | { ok: true; fileId: string; name: string; webViewLink: string; message: string }
+          | { ok: false; message: string; cancelled?: boolean }
+        >
+        /** Stop the extraction: no Doc is made. */
+        cancel(jobId: string): Promise<boolean>
+        onProgress(callback: (p: { jobId: string; done: number; total: number }) => void): () => void
       }
       google: {
         signIn(options?: { useAnotherAccount?: boolean }): Promise<GoogleStatus>

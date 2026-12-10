@@ -12,10 +12,13 @@ been tested against a real Canvas course.
 
 ## What it does
 
-1. **Choose the Google Doc.** Choose a Google Doc in the Drive picker built into step 1, or paste its
-   link. A Doc can hold several quizzes: each heading above a set of questions starts a quiz and
-   gives it its title (the app uses the heading level directly above the questions, and you can
-   choose another). If the Doc has tabs, choose the tab.
+1. **Choose the quiz questions.** Option A: choose a Google Doc in the Drive picker built into
+   step 1, or paste its link. A Doc can hold several quizzes: each heading above a set of questions
+   starts a quiz and gives it its title (the app uses the heading level directly above the
+   questions, and you can choose another). If the Doc has tabs, choose the tab.
+   Option B: extract quizzes from a Canvas course. Choose a course, tick its quizzes (Classic or
+   New), and the app copies their questions into a new Google Doc in your My Drive, in the template
+   layout, then opens that Doc. Nothing in Canvas changes.
 2. **Choose quizzes and quiz type.** The Classic Quizzes and New Quizzes cards say how many of the Doc's
    quizzes, and questions, fit each. A table sets Classic or New for each quiz, lets you rename or
    leave out a quiz, and shows its questions.

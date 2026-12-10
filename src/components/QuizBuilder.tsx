@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { AlertCircle, AlertTriangle, Check, CheckCircle2, Loader2, RefreshCw, Wand2, Sparkles, ChevronDown } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Check, CheckCircle2, ExternalLink, Loader2, RefreshCw, Wand2, Sparkles, ChevronDown } from 'lucide-react'
 import type { CourseChoice, CourseRunStatus, DocQuiz, Question, QuizEngine, ReadDocResult, ReformatResult } from '../types'
 import type { Issue } from '../../electron/ipc/quizModel'
 import { engineIssues } from '../../electron/ipc/quizFormat'
@@ -10,6 +10,7 @@ import { ErrorText, cleanErrorMessage } from './ErrorText'
 import { ReformatReview } from './ReformatPanel'
 import { RevisionPanel } from './RevisionPanel'
 import { InlineDrivePicker } from './InlineDrivePicker'
+import { ExtractPanel } from './ExtractPanel'
 import { RunView, runKey, type RunQuiz } from './RunView'
 import { CheckFixIcon, DocIcon, ENGINE_TILE, IconTile, Rocket, STEP_TILE } from './Icons'
 
@@ -129,6 +130,8 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   const [docBusy, setDocBusy] = useState(false)
   const [docError, setDocError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  /** The Doc step 1's Option B just made, while it is the Doc open. */
+  const [extracted, setExtracted] = useState<{ fileId: string; name: string; webViewLink: string; message: string; courseName: string } | null>(null)
   const [link, setLink] = useState('')
   const [lastEngine, setLastEngine] = useState<QuizEngine>('new')
 
@@ -296,6 +299,7 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
     setReformat(null)
     setSources({})
     setNotice(null)
+    setExtracted(null)
     setShowQuiz(null)
     setDocError(null)
     setReformatError(null)
@@ -595,7 +599,7 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   return (
     <div className="space-y-3.5">
       {/* 1 · The Doc */}
-      <Step n={1} id={`${id}-s1`} title="Choose the Google Doc" color={STEP_TILE.doc} icon={<DocIcon />} tone={doc ? 'done' : 'active'}
+      <Step n={1} id={`${id}-s1`} title="Choose the quiz questions" color={STEP_TILE.doc} icon={<DocIcon />} tone={doc ? 'done' : 'active'}
         right={doc && (
           <span className="flex gap-2">
             <button onClick={() => { if (!busy) void read(doc.fileId, doc.name, { tabId: doc.tabId ?? undefined, refresh: true, level: doc.level }) }} aria-disabled={busy || undefined}
@@ -611,6 +615,23 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
         {doc ? (
           <div className="space-y-2.5">
             {docBusy && <p role="status" className="m-0 flex items-center gap-2 text-[12.5px] text-gray-700"><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> Reading the Doc…</p>}
+            {extracted && extracted.fileId === doc.fileId && (
+              <div role="status" className="rounded-lg bg-green-50 border border-green-200 p-2.5 text-[12.5px] text-green-900 space-y-1.5">
+                <p className="m-0 flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-700" aria-hidden="true" />
+                  <span>
+                    {extracted.message} The questions are in a new Doc in your My Drive.{' '}
+                    <a href={extracted.webViewLink} target="_blank" rel="noreferrer" className="font-bold text-green-900 underline inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">
+                      Open the Doc<ExternalLink className="w-3 h-3" aria-hidden="true" /><span className="sr-only"> (opens in your browser)</span>
+                    </a>
+                  </span>
+                </p>
+                <p className="m-0 flex items-start gap-2 text-amber-900">
+                  <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-700" aria-hidden="true" />
+                  <span>These quizzes are already in {extracted.courseName}. Uploading them to that same course makes second copies.</span>
+                </p>
+              </div>
+            )}
             <p className="m-0 text-[13.5px] flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className={`text-[10.5px] font-black tracking-wide px-2 py-0.5 rounded-full ${TAB_BADGE[tabKind(doc)].style}`}>
                 {TAB_BADGE[tabKind(doc)].label.toUpperCase()}
@@ -641,10 +662,14 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
           </div>
         ) : (
           <>
-            <p className="text-[13px] text-gray-600 mt-0 mb-2.5">Choose the Google Doc with the faculty member’s questions. A Doc can hold several quizzes, one under each heading.</p>
+            <h3 className="m-0 flex items-center gap-2.5 px-1 py-1">
+              <span className="text-[10.5px] font-black tracking-wider text-white bg-brand rounded-md px-2 py-1">OPTION A</span>
+              <span className="text-[14px] font-black text-gray-900">Use a Google Doc</span>
+            </h3>
+            <p className="text-[12.5px] text-gray-600 mt-1 mb-2.5 pl-1">Choose the Google Doc with the faculty member’s questions. A Doc can hold several quizzes, one under each heading.</p>
             <InlineDrivePicker busy={docBusy} onPick={(f) => void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus())} />
             <div className="flex items-center gap-3 my-3 text-xs text-gray-600" aria-hidden="true">
-              <span className="flex-1 border-t border-gray-200" /> or <span className="flex-1 border-t border-gray-200" />
+              <span className="flex-1 border-t border-gray-200" /> or paste a link <span className="flex-1 border-t border-gray-200" />
             </div>
             <div className="flex gap-2">
               <label htmlFor={`${id}-link`} className="sr-only">Google Doc link</label>
@@ -655,6 +680,21 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
                 {docBusy ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Opening" /> : 'Open'}
               </button>
             </div>
+            {/* The two ways in, as the Rubric Creator separates its options. */}
+            <div className="flex items-center gap-3 my-4" role="separator" aria-label="or">
+              <span className="flex-1 h-px bg-gray-300" aria-hidden="true" />
+              <span className="text-xs font-black uppercase tracking-widest text-gray-700 border-2 border-gray-300 rounded-full px-3 py-0.5" aria-hidden="true">or</span>
+              <span className="flex-1 h-px bg-gray-300" aria-hidden="true" />
+            </div>
+            <ExtractPanel
+              site={site}
+              onSiteChange={onSiteChange}
+              disabled={docBusy}
+              onExtracted={(made) => {
+                setExtracted(made)
+                void read(made.fileId, made.name).then(() => document.getElementById(`${id}-s1`)?.focus())
+              }}
+            />
           </>
         )}
         {notice && (

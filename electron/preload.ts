@@ -63,6 +63,12 @@ contextBridge.exposeInMainWorld('api', {
     currentRun: () => invoke('canvas:currentRun'),
     onProgress: (cb: (p: unknown) => void) => subscribe('quiz:progress', cb),
   },
+  extract: {
+    listQuizzes: (courseId: string) => invoke('extract:listQuizzes', courseId),
+    toDoc: (args: { courseId: string; keys: string[]; jobId: string }) => invoke('extract:toDoc', args),
+    cancel: (jobId: string) => invoke('jobs:cancel', jobId),
+    onProgress: (cb: (p: unknown) => void) => subscribe('extract:progress', cb),
+  },
   google: {
     signIn: (options?: { useAnotherAccount?: boolean }) => invoke('google:signIn', options),
     cancelSignIn: () => invoke('google:cancelSignIn'),

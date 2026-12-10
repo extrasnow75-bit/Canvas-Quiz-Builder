@@ -33,6 +33,7 @@ import { diffQuizzes } from './ipc/quizDiff'
 import type { DocLine, ProgressEvent, Question, QuizEngine } from './ipc/quizModel'
 import { canBuild, type QuizSettings } from './ipc/quizPayloads'
 import { checkForUpdate, checkNow, RELEASES_PAGE } from './ipc/updateCheck'
+import { extractQuizzesToDoc, listCourseQuizzes } from './ipc/extract/extractToDoc'
 import {
   applyZoomLevel,
   getSavedZoomLevel,
@@ -411,6 +412,24 @@ ipcMain.handle('canvas:stopAfterCourse', (_e, jobId: string) => {
   if (typeof jobId === 'string') stopRequested.add(jobId)
 })
 ipcMain.handle('jobs:cancel', (_e, jobId: string) => cancelJob(jobId))
+
+// ─── Step 1, Option B: extract quizzes from a course ──────────────────────────
+
+ipcMain.handle('extract:listQuizzes', (_e, courseId: string) => listCourseQuizzes(courseId))
+
+/** Read the ticked quizzes out of Canvas into a new Google Doc in My Drive. Stop with jobs:cancel. */
+ipcMain.handle('extract:toDoc', (e, args: { courseId: string; keys: string[]; jobId: string }) =>
+  withJob(typeof args?.jobId === 'string' ? args.jobId : undefined, (signal) =>
+    extractQuizzesToDoc({
+      courseId: args?.courseId,
+      keys: args?.keys,
+      signal,
+      onProgress: (done, total) => {
+        if (!e.sender.isDestroyed()) e.sender.send('extract:progress', { jobId: args.jobId, done, total })
+      },
+    }),
+  ),
+)
 
 // ─── Google sign-in ────────────────────────────────────────────────────────────
 
