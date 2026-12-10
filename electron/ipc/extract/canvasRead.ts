@@ -23,12 +23,6 @@ export interface CourseRef {
   cancel?: CancelToken | null
 }
 
-export interface PickerItem {
-  id: string
-  label: string
-  group?: string
-}
-
 export type ProgressReporter = (done: number, total: number) => void
 
 export class ExportCancelledError extends Error {
@@ -93,7 +87,8 @@ async function canvasFetch(url: string, ref: CourseRef): Promise<Response> {
   try {
     response = await fetchWithRetry(
       url,
-      { headers: { Authorization: `Bearer ${ref.token}`, Accept: 'application/json' } },
+      // A redirect is refused rather than followed, so the token can only ever reach the saved site.
+      { headers: { Authorization: `Bearer ${ref.token}`, Accept: 'application/json' }, redirect: 'error' },
       { idempotent: true, signal: ref.cancel?.abort?.signal },
     )
   } catch (err) {
@@ -105,8 +100,22 @@ async function canvasFetch(url: string, ref: CourseRef): Promise<Response> {
   return response
 }
 
+/** Far beyond any real page of quizzes or questions: a reply this big is not read. */
+export const MAX_RESPONSE_CHARS = 20_000_000
+
 async function readJson(response: Response): Promise<unknown> {
-  return JSON.parse((await response.text()).replace(/^while\(1\);/, ''))
+  const declared = Number(response.headers.get('content-length') ?? 0)
+  if (declared > MAX_RESPONSE_CHARS) throw new Error(TOO_BIG)
+  const text = await response.text()
+  if (text.length > MAX_RESPONSE_CHARS) throw new Error(TOO_BIG)
+  return JSON.parse(text.replace(/^while\(1\);/, ''))
+}
+
+const TOO_BIG = 'Canvas sent far more than expected for one quiz, so the app stopped reading it. Open the quiz in Canvas to check it.'
+
+/** A Canvas id: digits only, so an id from a Canvas reply can never change the address it goes into. */
+export function isCanvasId(id: unknown): boolean {
+  return (typeof id === 'number' && Number.isSafeInteger(id) && id > 0) || (typeof id === 'string' && /^\d{1,20}$/.test(id))
 }
 
 /** At 100 items a page this is 100,000 items, far beyond any real course. */

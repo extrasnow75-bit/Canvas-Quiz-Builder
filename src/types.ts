@@ -194,7 +194,7 @@ declare global {
       }
       /** Step 1, Option B: read a course's quizzes into a new Google Doc. Read-only in Canvas. */
       extract: {
-        listQuizzes(courseId: string): Promise<{ ok: true; quizzes: ExtractQuiz[] } | { ok: false; message: string }>
+        listQuizzes(args: { courseId: string; jobId: string }): Promise<{ ok: true; quizzes: ExtractQuiz[] } | { ok: false; message: string; cancelled?: boolean }>
         toDoc(args: { courseId: string; keys: string[]; jobId: string }): Promise<
           | { ok: true; fileId: string; name: string; webViewLink: string; message: string }
           | { ok: false; message: string; cancelled?: boolean }

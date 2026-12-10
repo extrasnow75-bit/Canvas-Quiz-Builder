@@ -131,11 +131,13 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   const [docBusy, setDocBusy] = useState(false)
   const [docError, setDocError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  /** The Doc step 1's Option B just made, while it is the Doc open. */
   /** Step 1's open option: one at a time, starting on the one used last (none the first time). */
   const [option, setOption] = useState<'a' | 'b' | null>(() => lastOption())
   const toggleOption = (o: 'a' | 'b') => setOption((cur) => (cur === o ? null : o))
-  const [extracted, setExtracted] = useState<{ fileId: string; name: string; webViewLink: string; message: string; courseName: string } | null>(null)
+  /** The Doc step 1's Option B just made, while it is the Doc open; its course is marked in step 4. */
+  const [extracted, setExtracted] = useState<{ fileId: string; name: string; webViewLink: string; message: string; courseId: string; courseName: string } | null>(null)
+  /** Option B is extracting: Option A holds back, so a Doc chosen there cannot cut it short. */
+  const [extracting, setExtracting] = useState(false)
   const [link, setLink] = useState('')
   const [lastEngine, setLastEngine] = useState<QuizEngine>('new')
 
@@ -621,7 +623,8 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
           <div className="space-y-2.5">
             {docBusy && <p role="status" className="m-0 flex items-center gap-2 text-[12.5px] text-gray-700"><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> Reading the Doc…</p>}
             {extracted && extracted.fileId === doc.fileId && (
-              <div role="status" className="rounded-lg bg-green-50 border border-green-200 p-2.5 text-[12.5px] text-green-900 space-y-1.5">
+              // Focus comes here once the new Doc is read, so the result is what a screen reader reads first.
+              <div id={`${id}-made`} tabIndex={-1} className="rounded-lg bg-green-50 border border-green-200 p-2.5 text-[12.5px] text-green-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <p className="m-0 flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-700" aria-hidden="true" />
                   <span>
@@ -630,10 +633,6 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
                       Open the Doc<ExternalLink className="w-3 h-3" aria-hidden="true" /><span className="sr-only"> (opens in your browser)</span>
                     </a>
                   </span>
-                </p>
-                <p className="m-0 flex items-start gap-2 text-amber-900">
-                  <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-700" aria-hidden="true" />
-                  <span>These quizzes are already in {extracted.courseName}. Uploading them to that same course makes second copies.</span>
                 </p>
               </div>
             )}
@@ -674,10 +673,14 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
               open={option === 'a'}
               controls={`${id}-a`}
               onToggle={() => toggleOption('a')}
-            />
-            {option === 'a' && (
-              <div id={`${id}-a`} className="mt-3">
-                <InlineDrivePicker busy={docBusy} onPick={(f) => { rememberOption('a'); void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus()) }} />
+            >
+              <div id={`${id}-a`} hidden={option !== 'a'}>
+                {extracting && (
+                  <p className="mt-0 mb-2.5 text-[12.5px] text-gray-700">Option B is extracting quizzes. Choose a Doc here once it has finished, or stop it in Option B.</p>
+                )}
+                {option === 'a' && (
+                <>
+                <InlineDrivePicker busy={docBusy || extracting} onPick={(f) => { rememberOption('a'); void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus()) }} />
                 <div className="flex items-center gap-3 my-3 text-xs text-gray-600" aria-hidden="true">
                   <span className="flex-1 border-t border-gray-200" /> or paste a link <span className="flex-1 border-t border-gray-200" />
                 </div>
@@ -685,29 +688,35 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
                   <label htmlFor={`${id}-link`} className="sr-only">Google Doc link</label>
                   <input id={`${id}-link`} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void openLink()} placeholder="Paste a Google Doc link" spellCheck={false}
                     className="flex-1 min-w-0 border-2 border-gray-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-200 transition" />
-                  <button onClick={() => void openLink()} disabled={!link.trim() || docBusy}
+                  <button onClick={() => void openLink()} disabled={!link.trim() || docBusy || extracting}
                     className="flex-shrink-0 px-4 rounded-xl border-2 border-brand text-brand font-black text-sm disabled:border-gray-300 disabled:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                     {docBusy ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Opening" /> : 'Open'}
                   </button>
                 </div>
+                </>
+                )}
               </div>
-            )}
-            {/* The two ways in, as the Rubric Creator separates its options. */}
-            <div className="flex items-center gap-3 my-4" role="separator" aria-label="or">
+            </OptionHeader>
+            {/* The two ways in, as the Rubric Creator separates its options. The word is read aloud too. */}
+            <div className="flex items-center gap-3 my-3">
               <span className="flex-1 h-px bg-gray-300" aria-hidden="true" />
-              <span className="text-xs font-black uppercase tracking-widest text-gray-700 border-2 border-gray-300 rounded-full px-3 py-0.5" aria-hidden="true">or</span>
+              <p className="m-0 text-xs font-black uppercase tracking-widest text-gray-700 border-2 border-gray-300 rounded-full px-3 py-0.5">or</p>
               <span className="flex-1 h-px bg-gray-300" aria-hidden="true" />
             </div>
             <ExtractPanel
               site={site}
               onSiteChange={onSiteChange}
+              onTokenResult={onTokenResult}
               disabled={docBusy}
               open={option === 'b'}
               onToggle={() => toggleOption('b')}
+              onBusy={setExtracting}
               onExtracted={(made) => {
                 rememberOption('b')
                 setExtracted(made)
-                void read(made.fileId, made.name).then(() => document.getElementById(`${id}-s1`)?.focus())
+                void read(made.fileId, made.name).then((loaded) =>
+                  setTimeout(() => document.getElementById(loaded ? `${id}-made` : `${id}-s1`)?.focus(), 0),
+                )
               }}
             />
           </>
@@ -1009,7 +1018,14 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
       )}
 
       {/* 4 · Courses */}
-      <MultiCoursePicker selected={courses} onChange={setCourses} site={site} onSiteChange={onSiteChange} onTokenResult={onTokenResult} />
+      <MultiCoursePicker
+        selected={courses}
+        onChange={setCourses}
+        site={site}
+        onSiteChange={onSiteChange}
+        onTokenResult={onTokenResult}
+        source={extracted && doc && extracted.fileId === doc.fileId ? { id: extracted.courseId, name: extracted.courseName } : null}
+      />
 
       {/* What Upload to Canvas will do, in one place, so nothing has to be remembered from steps 1 to 4. */}
       {doc && (

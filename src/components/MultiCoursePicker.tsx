@@ -21,6 +21,8 @@ interface Props {
   onSiteChange(site: string): void
   /** Called when Canvas answers for the token, so Initial setup can show whether it works. */
   onTokenResult(result: { ok: true } | { ok: false; message: string }): void
+  /** The course step 1's quizzes were extracted from: uploading there makes second copies. */
+  source?: { id: string; name: string } | null
 }
 
 /**
@@ -30,7 +32,7 @@ interface Props {
  * designer courses, custom roles such as Course Administrator included, masters first, then the
  * newest term — with a tick box per course and a "Select all" per term, as in the design mockup.
  */
-export function MultiCoursePicker({ selected, onChange, site, onSiteChange, onTokenResult }: Props) {
+export function MultiCoursePicker({ selected, onChange, site, onSiteChange, onTokenResult, source }: Props) {
   const [courses, setCourses] = useState<CourseChoice[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -302,6 +304,7 @@ export function MultiCoursePicker({ selected, onChange, site, onSiteChange, onTo
                         {c.code && <small className="text-xs text-gray-700">{c.code}</small>}
                       </span>
                       {c.blueprint && <span className="text-[10.5px] font-black rounded-full px-2 py-0.5 bg-purple-100 text-purple-900" title="A Blueprint course in Canvas: its linked courses get its quizzes when it syncs">SANDBOX/MASTER (BLUEPRINT) COURSE</span>}
+                      {source?.id === c.id && <span className="text-[10.5px] font-black rounded-full px-2 py-0.5 bg-amber-100 text-amber-900">QUIZZES CAME FROM HERE</span>}
                       {c.ended && <span className="text-[10.5px] font-black rounded-full px-2 py-0.5 bg-gray-100 text-gray-700">ENDED</span>}
                       <span className={`text-[10.5px] font-black rounded-full px-2 py-0.5 flex-shrink-0 ${ROLE_STYLE[c.role]}`}>
                         {c.roleLabel || ROLE_LABEL[c.role]}
@@ -314,6 +317,15 @@ export function MultiCoursePicker({ selected, onChange, site, onSiteChange, onTo
           })}
       </div>
 
+      {source && selected.some((c) => c.id === source.id) && (
+        <div className="mt-2.5 flex items-start gap-2.5 p-3 bg-amber-50 border-2 border-amber-300 rounded-xl">
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-700" aria-hidden="true" />
+          <p className="text-[12.5px] text-amber-900 m-0">
+            <b className="text-gray-900">{source.name}</b> is the course these quizzes were extracted from. They are already there, so
+            uploading to it makes second copies. Untick it unless you want copies.
+          </p>
+        </div>
+      )}
       {overlaps.length > 0 && (
         <div role="alert" className="mt-2.5 flex items-start gap-2.5 p-3 bg-red-50 border-2 border-red-300 rounded-xl">
           <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-700" aria-hidden="true" />

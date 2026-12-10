@@ -15,7 +15,8 @@ const BODY_RUN = `font-family:${FONT};font-size:11pt;color:${BLACK};`
 
 /** Escape plain text (titles, labels) for safe HTML embedding. Never use on Canvas HTML bodies. */
 export function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  // A missing title from Canvas must not end the whole extraction.
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /** Wrap body parts in a complete HTML document, ready for Google Drive to turn into a Google Doc. */

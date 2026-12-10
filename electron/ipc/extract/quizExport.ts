@@ -14,13 +14,13 @@ import {
   canvasGetOne,
   quizApiGet,
   type CourseRef,
-  type PickerItem,
   type CancelToken,
   type ProgressReporter,
   throwIfCancelled,
   isCancellation,
   mapWithConcurrency,
   CANVAS_CONCURRENCY,
+  isCanvasId,
 } from './canvasRead'
 import {
   TYPE,
@@ -296,12 +296,14 @@ export async function buildModuleMap(ref: CourseRef): Promise<Map<string, string
     )
     // Canvas leaves out a module's items when it has too many; those are read one module at a time.
     const items = await mapWithConcurrency(modules.length, CANVAS_CONCURRENCY, async (i) =>
-      modules[i].items ?? canvasGet<CanvasModuleItem>(`/courses/${ref.courseId}/modules/${modules[i].id}/items`, ref),
+      modules[i].items ?? (isCanvasId(modules[i].id) ? canvasGet<CanvasModuleItem>(`/courses/${ref.courseId}/modules/${modules[i].id}/items`, ref) : []),
     )
     modules.forEach((mod, i) => {
+      const name = String(mod.name ?? '')
       for (const item of items[i]) {
-        if (item.type === 'Quiz') map.set(String(item.content_id), mod.name)
-        if (item.type === 'Assignment') map.set(newQuizKey(item.content_id), mod.name)
+        if (!isCanvasId(item.content_id)) continue
+        if (item.type === 'Quiz') map.set(String(item.content_id), name)
+        if (item.type === 'Assignment') map.set(newQuizKey(item.content_id), name)
       }
     })
   } catch (err) {
@@ -357,11 +359,11 @@ export async function listAllQuizzes(ref: CourseRef): Promise<QuizRef[]> {
   let fromApi: Array<{ id: number; title: string }>
   try {
     const raw = await quizApiGet<NewQuizListed>(`/courses/${ref.courseId}/quizzes`, ref)
-    fromApi = raw.map((q) => ({ id: Number(q.id), title: q.title ?? '' })).filter((q) => Number.isFinite(q.id))
+    fromApi = raw.map((q) => ({ id: Number(q.id), title: String(q.title ?? '') })).filter((q) => isCanvasId(q.id))
   } catch (err) {
     if (isCancellation(err)) throw err
     const assignments = await canvasGet<CanvasAssignmentLite>(`/courses/${ref.courseId}/assignments`, ref)
-    fromApi = assignments.filter((a) => a.is_quiz_lti_assignment).map((a) => ({ id: a.id, title: a.name }))
+    fromApi = assignments.filter((a) => a.is_quiz_lti_assignment && isCanvasId(a.id)).map((a) => ({ id: a.id, title: String(a.name ?? '') }))
   }
   return mergeQuizLists(listed, fromApi)
 }
@@ -371,13 +373,15 @@ export function mergeQuizLists(listed: CanvasQuiz[], newQuizzes: Array<{ id: num
   const out: QuizRef[] = []
   const seen = new Set<number>()
   const newTitles = new Map(newQuizzes.map((q) => [q.id, q.title]))
+  // Ids go into Canvas addresses, so anything but digits is left out.
   for (const q of listed) {
     if (q.quiz_type !== 'quizzes.next') {
-      out.push({ key: String(q.id), title: q.title, kind: 'classic', quiz: q, aliases: [] })
+      if (!isCanvasId(q.id)) continue
+      out.push({ key: String(q.id), title: String(q.title ?? ''), kind: 'classic', quiz: q, aliases: [] })
       continue
     }
     const assignmentId = q.assignment_id ?? undefined
-    if (assignmentId == null) continue
+    if (assignmentId == null || !isCanvasId(assignmentId)) continue
     if (seen.has(assignmentId)) continue
     seen.add(assignmentId)
     out.push({
@@ -389,21 +393,11 @@ export function mergeQuizLists(listed: CanvasQuiz[], newQuizzes: Array<{ id: num
     })
   }
   for (const q of newQuizzes) {
-    if (seen.has(q.id)) continue
+    if (seen.has(q.id) || !isCanvasId(q.id)) continue
     seen.add(q.id)
     out.push({ key: newQuizKey(q.id), title: q.title, kind: 'new', assignmentId: q.id, aliases: [] })
   }
   return out
-}
-
-/** List every quiz in the course, Classic and New, for the picker. */
-export async function listQuizItems(ref: CourseRef): Promise<PickerItem[]> {
-  const quizzes = await listAllQuizzes(ref)
-  return quizzes.map((q) => ({
-    id: q.key,
-    label: q.title,
-    group: q.kind === 'new' ? 'New Quizzes' : 'Classic Quizzes',
-  }))
 }
 
 const isPicked = (q: QuizRef, picked: Set<string>) => picked.has(q.key) || q.aliases.some((a) => picked.has(a))
@@ -413,7 +407,9 @@ const isPicked = (q: QuizRef, picked: Set<string>) => picked.has(q.key) || q.ali
  * then what to do about it.
  */
 function unreadQuizLine(kind: 'Classic Quiz' | 'New Quiz', err: unknown): string {
-  const reason = err instanceof Error && err.message ? ` (Canvas said: ${err.message})` : ''
+  // Only the plain sentence: the Doc may be shared, so support details stay out of it.
+  const said = err instanceof Error ? err.message.split(/\s*Details for support:/)[0].trim() : ''
+  const reason = said ? ` (${said})` : ''
   return `Canvas did not return this ${kind}’s questions, so they are not in this document.${reason} Open the quiz in Canvas to check that it still exists and that your account can see it, then extract it again.`
 }
 
@@ -428,54 +424,61 @@ export function classicBankNote(questionCount: number | null | undefined, return
   return `Canvas says students get ${questionCount} question${questionCount !== 1 ? 's' : ''} in this quiz but returned only ${real}. The other ${missing} probably come from a question bank, which Canvas does not hand over to this tool. Copy them from the bank in Canvas (Quizzes, then Manage Question Banks).`
 }
 
+/** A course's quizzes and module names, as read for the step 1 list, so Extract need not read them again. */
+export interface CourseListing {
+  quizzes: QuizRef[]
+  modules: Map<string, string>
+}
+
+/** The most HTML one Doc is made from: Google's conversion fails well before Drive's upload limit. */
+export const MAX_DOC_HTML = 40_000_000
+
 /**
  * Build the full "Quiz Questions" HTML for a course — one document, each quiz separated
- * by its title heading. Kept separate from the file-write so the Drive path can reuse it.
- * When `selectedIds` is provided, only matching quizzes are included (see QuizRef for the keys).
+ * by its title heading. When `selectedIds` is provided, only matching quizzes are included (see
+ * QuizRef for the keys). `listing` is the course's quiz list from step 1; without it, it is read.
  */
 export async function buildQuizzesHtml(
   ref: CourseRef,
   selectedIds?: Set<string> | null,
   cancel?: CancelToken | null,
   progress?: ProgressReporter | null,
-  /** Linked extraction only: the line saying how much of the course this document holds. */
-  scopeFor?: (shown: number, total: number) => string,
+  listing?: CourseListing | null,
 ): Promise<{
   html: string
   courseName: string
-  /** The line scopeFor gave, when given. */
-  scope?: string
+  /** Ticked quizzes no longer in the course. */
+  missing: number
+  /** Quizzes whose questions partly come from an item bank or question group. */
+  banked: number
   classicCount: number
   newQuizCount: number
   /** New Quizzes whose questions Canvas did not return. */
   newQuizUnread: number
   /** Classic Quizzes whose questions Canvas did not return. */
   classicUnread: number
-  /** Each quiz's key, in the order its Heading 2 appears in the document. */
-  quizIds: string[]
-  /** Each quiz's key, title and other ids, in document order, for matching its heading. */
-  order: Array<{ id: string; title: string; aliases: string[] }>
 } | null> {
   // Independent reads, so they go together.
   const [course, allQuizzes, moduleMap] = await Promise.all([
     canvasGetOne<CanvasCourse>(`/courses/${ref.courseId}`, ref),
-    listAllQuizzes(ref),
-    buildModuleMap(ref),
+    listing ? listing.quizzes : listAllQuizzes(ref),
+    listing ? listing.modules : buildModuleMap(ref),
   ])
   const quizzes = selectedIds ? allQuizzes.filter((q) => isPicked(q, selectedIds)) : allQuizzes
   if (quizzes.length === 0) return null
+  const missing = selectedIds ? Math.max(0, selectedIds.size - quizzes.length) : 0
+  let banked = 0
+  const courseName = String(course.name ?? '')
 
   const parts: string[] = []
 
-  parts.push(`<h1 style="font-family:${FONT};">${escapeHtml(`${course.name} Quiz Questions`)}</h1>`)
+  parts.push(`<h1 style="font-family:${FONT};">${escapeHtml(`${courseName} Quiz Questions`)}</h1>`)
   // The course address and when this was extracted, as in the content extraction.
   {
     const url = escapeHtml(`${ref.baseUrl}/courses/${ref.courseId}`)
     parts.push(`<p style="font-family:${FONT};"><a href="${url}">${url}</a></p>`)
     parts.push(`<p style="font-family:${FONT};">${escapeHtml(extractionStampText())}</p>`)
   }
-  const scope = scopeFor?.(quizzes.length, allQuizzes.length)
-  if (scope) parts.push(`<p style="font-family:${FONT};"><b>${escapeHtml(scope)}</b></p>`)
 
   let done = 0
   progress?.(0, quizzes.length)
@@ -549,7 +552,10 @@ export async function buildQuizzesHtml(
       }
       parts.push(...written.parts)
       const note = bankNote(quiz.title, written)
-      if (note) parts.push(warningLine(note))
+      if (note) {
+        banked++
+        parts.push(warningLine(note))
+      }
       parts.push(spacer())
       return
     }
@@ -574,22 +580,24 @@ export async function buildQuizzesHtml(
       parts.push(noteLine(`Note: ${skipped} question${skipped > 1 ? 's were' : ' was'} skipped (unsupported question type).`))
     }
 
-    const banked = classicBankNote(quiz.quiz!.question_count, questions)
-    if (banked) parts.push(warningLine(banked))
+    const bankLine = classicBankNote(quiz.quiz!.question_count, questions)
+    if (bankLine) {
+      banked++
+      parts.push(warningLine(bankLine))
+    }
 
     parts.push(spacer())
   })
 
   return {
-    scope,
-    html: htmlDocument(`${course.name} Quiz Questions`, parts),
-    courseName: course.name,
+    html: htmlDocument(`${courseName} Quiz Questions`, parts),
+    courseName,
+    missing,
+    banked,
     classicCount,
     newQuizCount,
     newQuizUnread,
     classicUnread,
-    quizIds: quizzes.map((q) => q.key),
-    order: quizzes.map((q) => ({ id: q.key, title: q.title, aliases: q.aliases })),
   }
 }
 
@@ -622,10 +630,10 @@ export interface PickerQuiz {
   survey: 'survey' | 'graded_survey' | null
 }
 
-/** Every quiz in the course, Classic and New, in Canvas's order, for the step 1 list. */
-export async function listForPicker(ref: CourseRef): Promise<PickerQuiz[]> {
+/** Every quiz in the course, Classic and New, in Canvas's order, for the step 1 list, and the listing it came from. */
+export async function listForPicker(ref: CourseRef): Promise<{ picker: PickerQuiz[]; listing: CourseListing }> {
   const [quizzes, modules] = await Promise.all([listAllQuizzes(ref), buildModuleMap(ref)])
-  return quizzes.map((q) => {
+  const picker = quizzes.map((q) => {
     const type = q.quiz?.quiz_type
     return {
       key: q.key,
@@ -633,6 +641,7 @@ export async function listForPicker(ref: CourseRef): Promise<PickerQuiz[]> {
       kind: q.kind,
       module: modules.get(q.key) ?? null,
       survey: type === 'survey' || type === 'graded_survey' ? type : null,
-    }
+    } satisfies PickerQuiz
   })
+  return { picker, listing: { quizzes, modules } }
 }

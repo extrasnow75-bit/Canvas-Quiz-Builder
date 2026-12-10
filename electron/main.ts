@@ -415,7 +415,10 @@ ipcMain.handle('jobs:cancel', (_e, jobId: string) => cancelJob(jobId))
 
 // ─── Step 1, Option B: extract quizzes from a course ──────────────────────────
 
-ipcMain.handle('extract:listQuizzes', (_e, courseId: string) => listCourseQuizzes(courseId))
+/** Read a course's quizzes for the list. Switching course cancels the read before it (jobs:cancel). */
+ipcMain.handle('extract:listQuizzes', (_e, args: { courseId: string; jobId?: string }) =>
+  withJob(typeof args?.jobId === 'string' ? args.jobId : undefined, (signal) => listCourseQuizzes(args?.courseId, signal)),
+)
 
 /** Read the ticked quizzes out of Canvas into a new Google Doc in My Drive. Stop with jobs:cancel. */
 ipcMain.handle('extract:toDoc', (e, args: { courseId: string; keys: string[]; jobId: string }) =>

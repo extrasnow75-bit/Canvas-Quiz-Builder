@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { bankNote, formatNewQuiz, formatNewQuizQuestion, type NewQuizItem } from './newQuizFormat'
+import { bankNote, formatNewQuiz, formatNewQuizQuestion, isCanvasImageUrl, type NewQuizItem } from './newQuizFormat'
 
 vi.mock('electron', () => ({ app: { getPath: () => '' }, safeStorage: {}, shell: {}, BrowserWindow: class {} }))
 const { mergeQuizLists } = await import('./quizExport')
@@ -118,7 +118,7 @@ describe('formatNewQuizQuestion', () => {
 
   it('writes a hot spot with its image and a note to check the area in Canvas', () => {
     const lines = formatNewQuizQuestion(
-      item({ interaction_type_slug: 'hot-spot', item_body: 'Click the heart', interaction_data: { image_url: 'https://example.com/heart.png' } }),
+      item({ interaction_type_slug: 'hot-spot', item_body: 'Click the heart', interaction_data: { image_url: 'https://school.instructure.com/files/1/heart.png' } }),
       1,
     )
     expect(text(lines)).toEqual([
@@ -127,7 +127,23 @@ describe('formatNewQuizQuestion', () => {
       '',
       '[hot spot area] The correct area is drawn on the image in Canvas; check it there.',
     ])
-    expect(lines[2]).toContain('<img src="https://example.com/heart.png"')
+    expect(lines[2]).toContain('<img src="https://school.instructure.com/files/1/heart.png"')
+  })
+
+  it('writes a hot spot image from any other host as its address, so Google never fetches it', () => {
+    const lines = formatNewQuizQuestion(
+      item({ interaction_type_slug: 'hot-spot', item_body: 'Click', interaction_data: { image_url: 'https://tracker.example.com/pixel.png' } }),
+      1,
+    )
+    expect(lines.join('')).not.toContain('<img')
+    expect(text(lines)).toContain('Hot spot image: https://tracker.example.com/pixel.png')
+  })
+
+  it('accepts only Instructure image hosts', () => {
+    expect(isCanvasImageUrl('https://school.instructure.com/x.png')).toBe(true)
+    expect(isCanvasImageUrl('https://instructure-uploads.s3.amazonaws.com/x.png')).toBe(true)
+    expect(isCanvasImageUrl('https://instructure.com.evil.example/x.png')).toBe(false)
+    expect(isCanvasImageUrl('http://school.instructure.com/x.png')).toBe(false)
   })
 
   it('writes matching pairs and the extra choices', () => {

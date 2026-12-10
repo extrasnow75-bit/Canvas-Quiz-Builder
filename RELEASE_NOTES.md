@@ -11,11 +11,12 @@
 - **Exact answers in New Quizzes fill in the blank.** A typed blank with one accepted answer is now marked right only on an exact match instead of allowing one typo, the same as Classic Quizzes. List any spellings you accept as extra answers.
 - **Canvas Extractor Tools documents.** A quiz questions document from the extractor is split by quiz title, not by module heading. Its notes about images and equations appear under "To do in Canvas", and empty "No answer text provided." answers are left out.
 
-**Copy quizzes out of a Canvas course (step 1, Option B)**
+**Extract quizzes from a Canvas course (step 1, Option B)**
 
-- **Extract quizzes from a Canvas course.** Step 1 is now "Choose the quiz questions", with two options. Option A is the Google Doc, as before. Option B lists a course's quizzes, Classic and New, with their module and whether each is a survey. Tick the ones you want and the app copies their questions into a new Google Doc in your My Drive, in the template layout, then opens it in step 2. Nothing in Canvas changes. This is the quiz extraction from Canvas Extractor Tools, built in.
-- **Second copies.** Uploading the quizzes back to the course they came from makes second copies; the app reminds you of this.
-- **Item banks.** Questions drawn from an item bank or question group are not all copied. The Doc says which quizzes to check in Canvas.
+- **Two options in step 1.** Step 1 is now "Choose the quiz questions". Option A is the Google Doc, as before. Option B extracts quizzes from a Canvas course. Both start closed; opening one closes the other, and the option you used last opens next time.
+- **Extract quizzes from a Canvas course.** Search for a course, and Option B lists its quizzes, Classic and New, grouped by module, with whether each is a survey or graded survey. Tick up to 200 and choose Extract: the app extracts their questions into a new Google Doc in your My Drive, in the template layout, then reads that Doc in step 1. Nothing in Canvas changes. This is the quiz extraction from Canvas Extractor Tools, built in.
+- **Second copies.** Step 4 marks the course the quizzes came from, and warns if it is ticked: uploading there makes second copies.
+- **Item banks.** Questions drawn from an item bank or question group can't all be extracted. The app says how many quizzes are affected, and the Doc marks them in red.
 
 **A person confirms before anything reaches Canvas**
 

@@ -307,22 +307,28 @@ export function HelpCenter({ isOpen, onClose, appVersion }: Props) {
             </div>
           </section>
 
+          <section aria-labelledby="help-extract">
+            <h3 id="help-extract" className={SECTION_H}>Extract quizzes from a Canvas course</h3>
+            <div className="space-y-2.5">
+              <Dropdown title="How Option B in step 1 works">
+                <p className="m-0">
+                  In step 1, open <b className="text-gray-900">Option B: Extract quizzes from a Canvas course</b>. Choose the course, tick
+                  the quizzes, and choose <b className="text-gray-900">Extract N quizzes to a new Google Doc</b>. The app extracts the
+                  questions, Classic or New, into a new Doc in your My Drive in the template layout, then reads that Doc in step 1 as if you
+                  had chosen it in Option A. Nothing in Canvas changes.
+                </p>
+                <p className="m-0 text-xs text-gray-600">
+                  Use it to move quizzes to another course, or between Classic and New Quizzes. Step 4 marks the course the quizzes came
+                  from: uploading to it makes second copies. Up to 200 quizzes can be extracted at a time. Questions drawn from an item
+                  bank or question group can’t all be extracted; the app and the Doc say which quizzes to check in Canvas.
+                </p>
+              </Dropdown>
+            </div>
+          </section>
+
           <section aria-labelledby="help-format">
             <h3 id="help-format" className={SECTION_H}>Question types &amp; formatting</h3>
             <div className="space-y-2.5">
-              <Dropdown title="Copy quizzes from a Canvas course">
-                <p className="m-0">
-                  In step 1, open <b className="text-gray-900">Option B: Extract quizzes from a Canvas course</b>. Choose the course, tick
-                  the quizzes, and choose <b className="text-gray-900">Extract to a new Google Doc</b>. The app copies the questions, Classic
-                  or New, into a new Doc in your My Drive in the template layout, then opens it in step 2. Nothing in Canvas changes.
-                </p>
-                <p className="m-0 text-xs text-gray-600">
-                  Use it to move quizzes to another course, or between Classic and New Quizzes. Uploading to the course they came from makes
-                  second copies. Questions drawn from an item bank or question group are not all copied: the Doc says where to check them in
-                  Canvas.
-                </p>
-              </Dropdown>
-
               <Dropdown title="How to format questions">
                 <p className="m-0">
                   Use the{' '}

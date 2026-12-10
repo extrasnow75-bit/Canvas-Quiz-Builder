@@ -337,7 +337,9 @@ export function formatNewQuizQuestion(item: NewQuizItem, n: number): string[] {
     case 'hot-spot': {
       out.push(line(`Points: ${points}`), taggedLine('hot spot', question))
       const url = str(data.image_url)
-      if (/^https:\/\//i.test(url)) out.push(`<p style="margin:0;"><img src="${escapeHtml(url)}" alt="Hot spot image" style="max-width:500px;"></p>`)
+      // Google fetches the image when it makes the Doc, so only Canvas's own image hosts are shown.
+      if (isCanvasImageUrl(url)) out.push(`<p style="margin:0;"><img src="${escapeHtml(url)}" alt="Hot spot image" style="max-width:500px;"></p>`)
+      else if (url) out.push(line(`Hot spot image: ${url}`))
       out.push(taggedLine('hot spot area', 'The correct area is drawn on the image in Canvas; check it there.'))
       break
     }
@@ -412,4 +414,14 @@ export function bankNote(quizTitle: string, result: Pick<NewQuizResult, 'bankQue
     return `${count > 0 ? `At least ${count}` : 'Some'} questions in the ${quizTitle} New Quiz were stored in item banks, so they could not be extracted.`
   }
   return `${count} question${count === 1 ? '' : 's'} in the ${quizTitle} New Quiz ${count === 1 ? 'was' : 'were'} stored in item banks, so ${count === 1 ? 'it' : 'they'} could not be extracted.`
+}
+
+/** An image on Canvas's own hosts (Instructure), which Google may fetch when it makes the Doc. */
+export function isCanvasImageUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && (u.hostname.endsWith('.instructure.com') || /^instructure-uploads(?:-[a-z0-9-]+)?\.s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$/.test(u.hostname))
+  } catch {
+    return false
+  }
 }

@@ -64,7 +64,7 @@ contextBridge.exposeInMainWorld('api', {
     onProgress: (cb: (p: unknown) => void) => subscribe('quiz:progress', cb),
   },
   extract: {
-    listQuizzes: (courseId: string) => invoke('extract:listQuizzes', courseId),
+    listQuizzes: (args: { courseId: string; jobId: string }) => invoke('extract:listQuizzes', args),
     toDoc: (args: { courseId: string; keys: string[]; jobId: string }) => invoke('extract:toDoc', args),
     cancel: (jobId: string) => invoke('jobs:cancel', jobId),
     onProgress: (cb: (p: unknown) => void) => subscribe('extract:progress', cb),
