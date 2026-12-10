@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { AlertCircle, ChevronDown, Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import type { CourseChoice, ExtractQuiz } from '../types'
 import { DEFAULT_SITE, visibleGroups } from './courseFilter'
 import { ErrorText, cleanErrorMessage } from './ErrorText'
+import { OptionHeader } from './OptionHeader'
 
 interface Props {
   /** The saved Canvas site, or null on first use: shared with step 4. */
@@ -10,6 +11,9 @@ interface Props {
   onSiteChange(site: string): void
   /** Something else in step 1 is busy (a Doc is being read). */
   disabled: boolean
+  /** Open or closed: step 1 keeps only one option open at a time. */
+  open: boolean
+  onToggle(): void
   /** The new Doc is made: open it in step 2, as if it had been chosen in Drive. */
   onExtracted(doc: { fileId: string; name: string; webViewLink: string; message: string; courseName: string }): void
 }
@@ -24,9 +28,8 @@ const KIND_TAG = {
  * Template Quiz layout, then carry on with that Doc as with any other. Closed until opened.
  * Nothing in Canvas is changed.
  */
-export function ExtractPanel({ site, onSiteChange, disabled, onExtracted }: Props) {
+export function ExtractPanel({ site, onSiteChange, disabled, open, onToggle, onExtracted }: Props) {
   const id = useId()
-  const [open, setOpen] = useState(false)
   const [courses, setCourses] = useState<CourseChoice[] | null>(null)
   const [coursesBusy, setCoursesBusy] = useState(false)
   const [courseId, setCourseId] = useState('')
@@ -137,25 +140,24 @@ export function ExtractPanel({ site, onSiteChange, disabled, onExtracted }: Prop
 
   return (
     <div>
-      <h3 className="m-0">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={`${id}-b`}
-          onClick={() => setOpen((o) => !o)}
-          className="w-full flex items-center gap-2.5 text-left rounded-xl px-1 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <span className="text-[10.5px] font-black tracking-wider text-white bg-brand rounded-md px-2 py-1">OPTION B</span>
-          <span className="flex-1 text-[14px] font-black text-gray-900">Extract quizzes from a Canvas course</span>
-          <ChevronDown className={`w-4 h-4 text-gray-700 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-        </button>
-      </h3>
-      <p className="mt-1 mb-0 pl-1 text-[12.5px] text-gray-600">
-        Copies the questions from quizzes already in Canvas into a new Google Doc in your My Drive. Nothing in Canvas changes.
-      </p>
+      <OptionHeader
+        letter="B"
+        title="Extract quizzes from a Canvas course"
+        description="Copies the questions from quizzes already in Canvas into a new Google Doc in your My Drive. Nothing in Canvas changes."
+        open={open}
+        controls={`${id}-b`}
+        onToggle={onToggle}
+        note={
+          !open && job ? (
+            <p role="status" className="mt-1.5 mb-0 pl-1 flex items-center gap-2 text-[12.5px] text-gray-700">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> Still extracting. Open Option B to see progress or stop.
+            </p>
+          ) : null
+        }
+      />
 
-      {open && (
-        <div id={`${id}-b`} className="mt-3 space-y-3">
+      {(open || courses !== null || coursesBusy) && (
+        <div id={`${id}-b`} hidden={!open} className="mt-3 space-y-3">
           <label className="block text-[13px] font-bold text-gray-800">
             Course
             {coursesBusy ? (

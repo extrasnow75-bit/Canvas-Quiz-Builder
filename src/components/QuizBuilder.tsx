@@ -11,6 +11,7 @@ import { ReformatReview } from './ReformatPanel'
 import { RevisionPanel } from './RevisionPanel'
 import { InlineDrivePicker } from './InlineDrivePicker'
 import { ExtractPanel } from './ExtractPanel'
+import { OptionHeader, lastOption, rememberOption } from './OptionHeader'
 import { RunView, runKey, type RunQuiz } from './RunView'
 import { CheckFixIcon, DocIcon, ENGINE_TILE, IconTile, Rocket, STEP_TILE } from './Icons'
 
@@ -131,6 +132,9 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   const [docError, setDocError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   /** The Doc step 1's Option B just made, while it is the Doc open. */
+  /** Step 1's open option: one at a time, starting on the one used last (none the first time). */
+  const [option, setOption] = useState<'a' | 'b' | null>(() => lastOption())
+  const toggleOption = (o: 'a' | 'b') => setOption((cur) => (cur === o ? null : o))
   const [extracted, setExtracted] = useState<{ fileId: string; name: string; webViewLink: string; message: string; courseName: string } | null>(null)
   const [link, setLink] = useState('')
   const [lastEngine, setLastEngine] = useState<QuizEngine>('new')
@@ -288,6 +292,7 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
     if (res.mimeType !== GOOGLE_DOC_MIME)
       return setDocError('That link is not to a Google Doc. The questions need to be in a Google Doc: open the file in Google Drive, choose File → Save as Google Docs, then paste the new link.')
     setLink('')
+    rememberOption('a')
     await read(res.fileId, res.name)
   }
 
@@ -662,24 +667,31 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
           </div>
         ) : (
           <>
-            <h3 className="m-0 flex items-center gap-2.5 px-1 py-1">
-              <span className="text-[10.5px] font-black tracking-wider text-white bg-brand rounded-md px-2 py-1">OPTION A</span>
-              <span className="text-[14px] font-black text-gray-900">Use a Google Doc</span>
-            </h3>
-            <p className="text-[12.5px] text-gray-600 mt-1 mb-2.5 pl-1">Choose the Google Doc with the faculty member’s questions. A Doc can hold several quizzes, one under each heading.</p>
-            <InlineDrivePicker busy={docBusy} onPick={(f) => void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus())} />
-            <div className="flex items-center gap-3 my-3 text-xs text-gray-600" aria-hidden="true">
-              <span className="flex-1 border-t border-gray-200" /> or paste a link <span className="flex-1 border-t border-gray-200" />
-            </div>
-            <div className="flex gap-2">
-              <label htmlFor={`${id}-link`} className="sr-only">Google Doc link</label>
-              <input id={`${id}-link`} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void openLink()} placeholder="Paste a Google Doc link" spellCheck={false}
-                className="flex-1 min-w-0 border-2 border-gray-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-200 transition" />
-              <button onClick={() => void openLink()} disabled={!link.trim() || docBusy}
-                className="flex-shrink-0 px-4 rounded-xl border-2 border-brand text-brand font-black text-sm disabled:border-gray-300 disabled:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-                {docBusy ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Opening" /> : 'Open'}
-              </button>
-            </div>
+            <OptionHeader
+              letter="A"
+              title="Use a Google Doc"
+              description="Choose the Google Doc with the faculty member’s questions. A Doc can hold several quizzes, one under each heading."
+              open={option === 'a'}
+              controls={`${id}-a`}
+              onToggle={() => toggleOption('a')}
+            />
+            {option === 'a' && (
+              <div id={`${id}-a`} className="mt-3">
+                <InlineDrivePicker busy={docBusy} onPick={(f) => { rememberOption('a'); void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus()) }} />
+                <div className="flex items-center gap-3 my-3 text-xs text-gray-600" aria-hidden="true">
+                  <span className="flex-1 border-t border-gray-200" /> or paste a link <span className="flex-1 border-t border-gray-200" />
+                </div>
+                <div className="flex gap-2">
+                  <label htmlFor={`${id}-link`} className="sr-only">Google Doc link</label>
+                  <input id={`${id}-link`} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void openLink()} placeholder="Paste a Google Doc link" spellCheck={false}
+                    className="flex-1 min-w-0 border-2 border-gray-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-200 transition" />
+                  <button onClick={() => void openLink()} disabled={!link.trim() || docBusy}
+                    className="flex-shrink-0 px-4 rounded-xl border-2 border-brand text-brand font-black text-sm disabled:border-gray-300 disabled:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                    {docBusy ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Opening" /> : 'Open'}
+                  </button>
+                </div>
+              </div>
+            )}
             {/* The two ways in, as the Rubric Creator separates its options. */}
             <div className="flex items-center gap-3 my-4" role="separator" aria-label="or">
               <span className="flex-1 h-px bg-gray-300" aria-hidden="true" />
@@ -690,7 +702,10 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
               site={site}
               onSiteChange={onSiteChange}
               disabled={docBusy}
+              open={option === 'b'}
+              onToggle={() => toggleOption('b')}
               onExtracted={(made) => {
+                rememberOption('b')
                 setExtracted(made)
                 void read(made.fileId, made.name).then(() => document.getElementById(`${id}-s1`)?.focus())
               }}
