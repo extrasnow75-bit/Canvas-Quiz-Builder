@@ -95,9 +95,9 @@ export function RevisionPanel(props: {
   const wording = proposal?.changes.filter((c) => c.kind === 'format') ?? []
 
   return (
-    <section aria-labelledby="revise-h" className="mt-3 rounded-xl border-2 border-violet-200 bg-violet-50 p-4">
+    <section aria-labelledby="revise-h" className="mt-3 rounded-xl border-2 border-orange-200 bg-orange-50 p-4">
       <div className="flex items-center gap-2 mb-1">
-        <Sparkles className="w-4 h-4 text-[#6b4fa3] flex-shrink-0" aria-hidden="true" />
+        <Sparkles className="w-4 h-4 text-orange-700 flex-shrink-0" aria-hidden="true" />
         <h3 id="revise-h" className="font-black text-[15px] m-0">
           Ask Gemini for a specific change (optional)
         </h3>

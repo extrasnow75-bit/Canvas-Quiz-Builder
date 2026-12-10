@@ -321,7 +321,7 @@ function GeminiCard({ hint, onSave, onRemove }: { hint: string | null; onSave(ke
   return (
     <section aria-labelledby={`${id}-h`} className={`rounded-2xl border-2 p-4 ${hint ? 'border-green-200 shadow-[0_0_0_3px_rgba(240,253,244,1)]' : 'border-gray-200'}`}>
       <div className="flex items-center gap-2 mb-2">
-        <Sparkles className="w-4 h-4 text-[#6b4fa3] flex-shrink-0" aria-hidden="true" />
+        <Sparkles className="w-4 h-4 text-orange-700 flex-shrink-0" aria-hidden="true" />
         <span id={`${id}-h`} className="font-black text-[15px]">
           Gemini API key <span className="font-normal text-[13px] text-gray-600">(optional)</span>
         </span>
