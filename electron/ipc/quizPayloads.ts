@@ -17,6 +17,7 @@
  */
 import type { Blank, NumericAnswer, Question, QuizEngine } from './quizModel'
 import { isDropdownBlank } from './quizFormat'
+import { MARK_KEYS, hasMarks, inlineHtml, marksOf, richHtml } from './richText'
 
 export interface QuizSettings {
   title: string
@@ -32,14 +33,25 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-/** Question text to HTML: one paragraph per line, everything escaped. */
-export function toHtml(text: string): string {
-  return text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => `<p>${escapeHtml(line)}</p>`)
-    .join('')
+/** Question text to HTML: one paragraph per line, everything escaped, with the Doc's formatting if given. */
+export function toHtml(text: string, marks?: number[] | null): string {
+  return richHtml(text, marks)
+}
+
+/** One piece of a question as HTML, with its formatting from the Doc (richText.ts). */
+const html = (q: Question, key: string, text: string) => toHtml(text, marksOf(q, key))
+
+/** A Classic Quizzes choice with formatting: Canvas shows answer_html in place of answer_text. */
+function classicAnswerHtml(q: Question, i: number, text: string): Record<string, string> {
+  const marks = marksOf(q, MARK_KEYS.answer(i))
+  if (!hasMarks(marks)) return {}
+  let at = 0
+  const lines = text.split('\n').map((line) => {
+    const out = inlineHtml(line, marks.slice(at, at + line.length))
+    at += line.length + 1
+    return out
+  })
+  return { answer_html: lines.join('<br>') }
 }
 
 /** The points a question is worth in Canvas: what the document said, else 1 (0 for text only). */
@@ -109,26 +121,31 @@ export function classicQuestionBody(q: Question, index: number) {
 
   const question: Record<string, unknown> = {
     question_name: questionTitle(q, index),
-    question_text: toHtml(q.text),
+    question_text: html(q, MARK_KEYS.text, q.text),
     question_type: type,
     points_possible: pointsFor(q),
     position: index + 1,
   }
 
   // The template's Feedback lines: shown to students after they answer.
-  if (q.feedback.general) question.neutral_comments_html = toHtml(q.feedback.general)
-  if (q.feedback.correct) question.correct_comments_html = toHtml(q.feedback.correct)
-  if (q.feedback.incorrect) question.incorrect_comments_html = toHtml(q.feedback.incorrect)
+  if (q.feedback.general) question.neutral_comments_html = html(q, MARK_KEYS.feedback('general'), q.feedback.general)
+  if (q.feedback.correct) question.correct_comments_html = html(q, MARK_KEYS.feedback('correct'), q.feedback.correct)
+  if (q.feedback.incorrect) question.incorrect_comments_html = html(q, MARK_KEYS.feedback('incorrect'), q.feedback.incorrect)
   // Canvas documents an answer's feedback as answer_comments and returns it as comments and
   // comments_html; the plain and the formatted copy are both sent, as the Canvas editor does.
-  const withFeedback = (a: { feedback?: string }, body: Record<string, unknown>) =>
-    a.feedback ? { ...body, answer_comments: a.feedback, comments_html: toHtml(a.feedback) } : body
+  // `i` is the answer's place in q.answers, where its formatting is kept; blanks' answers have none.
+  const withFeedback = (a: { feedback?: string }, body: Record<string, unknown>, i = -1) =>
+    a.feedback
+      ? { ...body, answer_comments: a.feedback, comments_html: i >= 0 ? html(q, MARK_KEYS.answerFeedback(i), a.feedback) : toHtml(a.feedback) }
+      : body
 
   switch (q.type) {
     case 'multiple_choice':
     case 'multiple_answers':
     case 'true_false':
-      question.answers = q.answers.map((a) => withFeedback(a, { answer_text: a.text, answer_weight: a.correct ? 100 : 0 }))
+      question.answers = q.answers.map((a, i) =>
+        withFeedback(a, { answer_text: a.text, ...classicAnswerHtml(q, i, a.text), answer_weight: a.correct ? 100 : 0 }, i),
+      )
       break
     case 'fill_in_blank':
       if (q.blanks.length > 0) {
@@ -139,7 +156,7 @@ export function classicQuestionBody(q: Question, index: number) {
         )
         break
       }
-      question.answers = q.answers.map((a) => withFeedback(a, { answer_text: a.text, answer_weight: 100 }))
+      question.answers = q.answers.map((a, i) => withFeedback(a, { answer_text: a.text, answer_weight: 100 }, i))
       break
     case 'matching':
       question.answers = q.matches.map((m) => ({ answer_match_left: m.left, answer_match_right: m.right, answer_weight: 100 }))
@@ -212,20 +229,20 @@ function newNumeric(n: NumericAnswer, id: string): Record<string, unknown> {
 export function newQuizItemBody(q: Question, index: number, newId: () => string) {
   const entry: Record<string, unknown> = {
     title: questionTitle(q, index),
-    item_body: toHtml(q.text),
+    item_body: html(q, MARK_KEYS.text, q.text),
     calculator_type: q.fileUpload?.showCalculator ? 'basic' : 'none',
   }
 
   switch (q.type) {
     case 'multiple_choice':
     case 'multiple_answers': {
-      const choices = q.answers.map((a, i) => ({ id: newId(), position: i + 1, item_body: toHtml(a.text), correct: a.correct }))
+      const choices = q.answers.map((a, i) => ({ id: newId(), position: i + 1, item_body: html(q, MARK_KEYS.answer(i), a.text), correct: a.correct }))
       entry.interaction_type_slug = q.type === 'multiple_choice' ? 'choice' : 'multi-answer'
       entry.interaction_data = { choices: choices.map(({ correct: _c, ...c }) => c) }
       entry.properties = noShuffle()
       const correctIds = choices.filter((c) => c.correct).map((c) => c.id)
       entry.scoring_data = { value: q.type === 'multiple_choice' ? correctIds[0] : correctIds }
-      const said = q.answers.flatMap((a, i) => (a.feedback ? [[choices[i].id, toHtml(a.feedback)]] : []))
+      const said = q.answers.flatMap((a, i) => (a.feedback ? [[choices[i].id, html(q, MARK_KEYS.answerFeedback(i), a.feedback)]] : []))
       if (said.length) entry.answer_feedback = Object.fromEntries(said)
       entry.scoring_algorithm = q.type === 'multiple_choice' ? 'Equivalence' : 'AllOrNothing'
       break
@@ -310,7 +327,7 @@ export function newQuizItemBody(q: Question, index: number, newId: () => string)
       break
     }
     case 'ordering': {
-      const choices = q.answers.map((a) => ({ id: newId(), item_body: toHtml(a.text) }))
+      const choices = q.answers.map((a, i) => ({ id: newId(), item_body: html(q, MARK_KEYS.answer(i), a.text) }))
       entry.interaction_type_slug = 'ordering'
       entry.interaction_data = { choices: Object.fromEntries(choices.map((c) => [c.id, c])) }
       entry.properties = { top_label: '', bottom_label: '', display_answers_paragraph: false, include_labels: false }
@@ -324,9 +341,9 @@ export function newQuizItemBody(q: Question, index: number, newId: () => string)
 
   // The template's Feedback lines, as New Quizzes holds them.
   const feedback: Record<string, string> = {}
-  if (q.feedback.general) feedback.neutral = toHtml(q.feedback.general)
-  if (q.feedback.correct) feedback.correct = toHtml(q.feedback.correct)
-  if (q.feedback.incorrect) feedback.incorrect = toHtml(q.feedback.incorrect)
+  if (q.feedback.general) feedback.neutral = html(q, MARK_KEYS.feedback('general'), q.feedback.general)
+  if (q.feedback.correct) feedback.correct = html(q, MARK_KEYS.feedback('correct'), q.feedback.correct)
+  if (q.feedback.incorrect) feedback.incorrect = html(q, MARK_KEYS.feedback('incorrect'), q.feedback.incorrect)
   if (Object.keys(feedback).length) entry.feedback = feedback
 
   return {

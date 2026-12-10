@@ -18,6 +18,13 @@
 - **Second copies.** Step 4 marks the course the quizzes came from, and warns if it is ticked: uploading there makes second copies.
 - **Item banks.** Questions drawn from an item bank or question group can't all be extracted. The app says how many quizzes are affected, and the Doc marks them in red.
 
+**Bold, italics and other formatting reach Canvas**
+
+- **Formatting kept.** Bold, italics, underline, superscript and subscript in the Doc go to Canvas in the question, the choices of multiple choice, multiple answer and ordering questions, and the feedback, in both Classic and New Quizzes. Step 2 shows them as Canvas will get them, and the Reformatted questions tab keeps them.
+- **Formatting that would give away the answer is left out.** A correct answer that is entirely bold or underlined is how the answer was marked, so Canvas gets it without that formatting. When every choice is bold, or most questions are entirely bold, italic or underlined, that is the Doc's style, and is left out too. Step 3 has one note for each.
+- **Where Canvas keeps none.** Matching pairs, dropdown choices and categories go as plain text, with a note in step 3. New Quizzes also sends the text of a fill in the blank question, and the True and False choices, plain.
+- **Questions that point at formatting.** Step 3 notes a question such as "What does the underlined word mean?": screen readers may not announce the underline.
+
 **A person confirms before anything reaches Canvas**
 
 - **"Confirm your review" before Upload to Canvas.** Upload to Canvas stays off until you tick "I checked every question, answer and point value against the original." It unticks itself, and says so, if the questions, the quizzes chosen or their quiz types change afterwards; a retry of failed courses keeps the tick. Pressing Upload to Canvas while the box is the only thing missing takes you to the box. This replaces the per-quiz sign-off in step 3, and step 3 shows "Review before upload" until the box is ticked.

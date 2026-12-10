@@ -355,6 +355,28 @@ export function HelpCenter({ isOpen, onClose, appVersion }: Props) {
                   its newest fixed tab.
                 </p>
               </Dropdown>
+              <Dropdown title="Bold, italics and other text formatting">
+                <p className="m-0">
+                  <b className="text-gray-900">Bold</b>, <i>italics</i>, <u>underline</u>, superscript (x²) and subscript (H₂O) in the
+                  Doc go to Canvas in the question, the choices of multiple choice, multiple answer and ordering questions, and the
+                  feedback. Step 2 shows them as Canvas will get them. Colour, font and size are not sent.
+                </p>
+                <p className="m-0">
+                  Canvas can’t format matching pairs, dropdown choices or categories, so those go as plain text, with a note in step
+                  3. New Quizzes also sends the text of a fill in the blank question, and the True and False choices, plain.
+                </p>
+                <p className="m-0">
+                  Some formatting is left out on purpose, with a note in step 3. A correct answer that is entirely bold or underlined
+                  is how the answer was marked, and would give it away to students. When every choice is bold, or most questions in a
+                  quiz are entirely bold, italic or underlined, that is the Doc’s style rather than emphasis.
+                </p>
+                <p className="m-0 text-xs text-gray-600">
+                  For accessibility: most screen readers don’t announce bold or italics, so make sure the words carry the meaning.
+                  “Which is <b className="text-gray-900">not</b> a mammal?” works because “not” is read aloud. Don’t write questions that
+                  point at formatting (“the underlined word”); name the words instead. Superscript and subscript may be read as plain
+                  digits, so add words where it matters (“x squared”). Use underline sparingly: students can mistake it for a link.
+                </p>
+              </Dropdown>
 
               <Dropdown title="Question types">
                 <table className="w-full text-[12.5px] border-collapse">

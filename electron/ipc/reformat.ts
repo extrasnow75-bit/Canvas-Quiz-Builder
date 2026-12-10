@@ -28,6 +28,8 @@ export interface FixedLine {
   heading: boolean
   /** The heading's level in the original (1–6, 0 for Title), so it is written back the same. */
   headingLevel?: number
+  /** Bold, italics and the rest from the original line, one number per character (richText.ts `carryMarks`). */
+  marks?: number[]
 }
 
 export type ChangeKind =

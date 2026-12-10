@@ -870,10 +870,13 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
                 </tbody>
               </table>
             </div>
+            {showQuiz !== null && quizzes[showQuiz]?.result.questions.some((qq) => qq.marks) && (
+              <p className="mt-3 mb-0 text-xs text-gray-600">Bold, italics, underline, superscript and subscript from the Doc go to Canvas, as shown here.</p>
+            )}
             {showQuiz !== null && quizzes[showQuiz] && (
               <ol id={`${id}-qs`} className="mt-3 space-y-2 p-0 m-0 max-h-[480px] overflow-y-auto pr-1" tabIndex={0} aria-label={`Questions in ${plans[showQuiz]?.title}`}>
                 {quizzes[showQuiz].result.questions.map((qq, qi) => (
-                  <QuestionPreview key={qi} q={qq} index={qi}
+                  <QuestionPreview key={qi} q={qq} index={qi} engine={plans[showQuiz]?.engine ?? 'new'}
                     issues={[...quizzes[showQuiz].result.issues, ...engineIssues(quizzes[showQuiz].result.questions, plans[showQuiz]?.engine ?? 'new', quizzes[showQuiz].result.survey)].filter((x) => x.question === qi)} />
                 ))}
               </ol>

@@ -31,6 +31,11 @@ been tested against a real Canvas course.
 5. **Upload to Canvas.** Each quiz is created, unpublished, as its chosen type in every course, one at a
    time, with results grouped by course and an "Open in Canvas" link for each.
 
+Bold, italics, underline, superscript and subscript in the Doc go to Canvas in question text,
+choices (multiple choice, multiple answer, ordering) and feedback, and the Reformatted questions tab
+keeps them. A correct answer that is entirely bold or underlined, and a style that covers almost
+every question, are left out with a note; places where Canvas keeps no formatting are noted in step 3.
+
 ## Fixing badly formatted questions
 
 **Fix automatically** in step 3 writes every quiz in the template format to the **Reformatted

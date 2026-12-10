@@ -22,6 +22,7 @@
  * JavaScript string lengths and the Docs API count.
  */
 import type { FixedLine } from './reformat'
+import { MARK } from './richText'
 
 export const TAB_BASE_TITLE = 'Reformatted questions'
 /**
@@ -154,6 +155,8 @@ interface Paragraph {
   style: Style
   highlight: boolean
   bold?: boolean
+  /** The Doc's own formatting, one number per character (richText.ts). */
+  marks?: number[]
 }
 
 /** A heading is written back at its own level, so quiz titles stay quiz titles. */
@@ -244,6 +247,7 @@ function paragraphs(lines: FixedLine[], notes: HeaderNotes, when: Date, kind: Ta
     text: l.text,
     style: styleFor(l),
     highlight: l.changed && l.text.trim() !== '',
+    ...(l.marks ? { marks: l.marks } : {}),
   }))
   return [...header, ...body, ...footer]
 }
@@ -271,7 +275,7 @@ export function fillTabRequests(
   const total = texts.reduce((n, t) => n + t.length + 1, 0) - 1
   if (total > 0) {
     requests.push({
-      updateTextStyle: { range: range(1, 1 + total), textStyle: { bold: false, italic: false, underline: false }, fields: 'bold,italic,underline,backgroundColor' },
+      updateTextStyle: { range: range(1, 1 + total), textStyle: { bold: false, italic: false, underline: false, baselineOffset: 'NONE' }, fields: 'bold,italic,underline,baselineOffset,backgroundColor' },
     })
   }
 
@@ -290,9 +294,41 @@ export function fillTabRequests(
     if (p.highlight && end > start) {
       requests.push({ updateTextStyle: { range: range(start, end), textStyle: { backgroundColor: HIGHLIGHT[kind] }, fields: 'backgroundColor' } })
     }
+    // The Doc's bold, italics, underline, superscript and subscript, run by run. Only when the text
+    // is as long as the marks were counted for: a run of line breaks joined into one space above is not.
+    if (p.marks && text.length === p.text.length) {
+      for (const run of markRuns(p.marks, text.length)) {
+        requests.push({
+          updateTextStyle: {
+            range: range(start + run.from, start + run.to),
+            textStyle: {
+              bold: !!(run.mark & MARK.bold),
+              italic: !!(run.mark & MARK.italic),
+              underline: !!(run.mark & MARK.underline),
+              baselineOffset: run.mark & MARK.sup ? 'SUPERSCRIPT' : run.mark & MARK.sub ? 'SUBSCRIPT' : 'NONE',
+            },
+            fields: 'bold,italic,underline,baselineOffset',
+          },
+        })
+      }
+    }
     at = end + 1
   })
   return requests
+}
+
+/** Stretches of the same non-zero formatting. */
+function markRuns(marks: number[], length: number): Array<{ from: number; to: number; mark: number }> {
+  const out: Array<{ from: number; to: number; mark: number }> = []
+  let i = 0
+  while (i < length) {
+    const m = marks[i] ?? 0
+    let j = i + 1
+    while (j < length && (marks[j] ?? 0) === m) j++
+    if (m) out.push({ from: i, to: j, mark: m })
+    i = j
+  }
+  return out
 }
 
 /** Empty a tab, so it can be filled again. `endIndex` is the tab body's last element's endIndex. */

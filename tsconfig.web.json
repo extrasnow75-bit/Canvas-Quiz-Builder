@@ -31,6 +31,7 @@
     "electron/ipc/quizModel.ts",
     "electron/ipc/quizFormat.ts",
     "electron/ipc/quizPayloads.ts",
-    "electron/ipc/docLines.ts"
+    "electron/ipc/docLines.ts",
+    "electron/ipc/richText.ts"
   ]
 }

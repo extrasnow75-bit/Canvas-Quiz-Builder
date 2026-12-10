@@ -14,11 +14,12 @@
  * Pure: takes the parsed JSON, returns lines. Fetching the document is googleDocs.ts.
  */
 import type { DocLine } from './quizModel'
+import { MARK } from './richText'
 
 // The parts of the Docs API response this reads. Everything else is ignored.
 interface TextRun {
   content?: string
-  textStyle?: { bold?: boolean; underline?: boolean; backgroundColor?: { color?: { rgbColor?: { red?: number; green?: number; blue?: number } } } }
+  textStyle?: { bold?: boolean; italic?: boolean; underline?: boolean; baselineOffset?: string; backgroundColor?: { color?: { rgbColor?: { red?: number; green?: number; blue?: number } } } }
 }
 interface ParagraphElement {
   textRun?: TextRun
@@ -219,13 +220,24 @@ function linesFromBody(content: StructuralElement[] | undefined, lists: Document
     }
 
     // Split on soft line breaks, tracking bold per piece.
-    let pieces: Array<{ text: string; boldChars: number; markChars: number; underChars: number; chars: number }> = [{ text: '', boldChars: 0, markChars: 0, underChars: 0, chars: 0 }]
+    type Piece = { text: string; marks: number[]; boldChars: number; markChars: number; underChars: number; chars: number }
+    const blank = (): Piece => ({ text: '', marks: [], boldChars: 0, markChars: 0, underChars: 0, chars: 0 })
+    let pieces: Piece[] = [blank()]
     for (const run of runs) {
       const parts = (run.content ?? '').replace(/\n$/, '').split('\v')
+      const ts = run.textStyle
+      // Formatting kept for Canvas (richText.ts): one number per character.
+      const mark =
+        (ts?.bold ? MARK.bold : 0) |
+        (ts?.italic ? MARK.italic : 0) |
+        (ts?.underline ? MARK.underline : 0) |
+        (ts?.baselineOffset === 'SUPERSCRIPT' ? MARK.sup : 0) |
+        (ts?.baselineOffset === 'SUBSCRIPT' ? MARK.sub : 0)
       parts.forEach((part, idx) => {
-        if (idx > 0) pieces.push({ text: '', boldChars: 0, markChars: 0, underChars: 0, chars: 0 })
+        if (idx > 0) pieces.push(blank())
         const cur = pieces[pieces.length - 1]
         cur.text += part
+        for (let i = 0; i < part.length; i++) cur.marks.push(mark)
         const visible = part.replace(/\s/g, '').length
         cur.chars += visible
         if (run.textStyle?.bold) cur.boldChars += visible
@@ -233,12 +245,15 @@ function linesFromBody(content: StructuralElement[] | undefined, lists: Document
         if (run.textStyle?.underline) cur.underChars += visible
       })
     }
-    pieces = pieces.length ? pieces : [{ text: '', boldChars: 0, markChars: 0, underChars: 0, chars: 0 }]
+    pieces = pieces.length ? pieces : [blank()]
 
     pieces.forEach((piece, idx) => {
+      const lead = idx === 0 ? prefix : ''
+      const marks = piece.marks.some((m) => m !== 0) ? [...new Array(lead.length).fill(0), ...piece.marks] : undefined
       lines.push({
         // The list marker belongs to the first line of the paragraph only.
-        text: (idx === 0 ? prefix : '') + piece.text,
+        text: lead + piece.text,
+        ...(marks ? { marks } : {}),
         // "All of it" allows for an unformatted choice letter: "b) " + bold "Paris" counts as bold.
         bold: piece.boldChars > 0 && piece.boldChars >= piece.chars - 3,
         highlighted: piece.markChars > 0 && piece.markChars >= piece.chars - 3,

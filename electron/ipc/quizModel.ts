@@ -104,6 +104,12 @@ export interface Question {
   markedManualBuild: boolean
   /** Index of the line the question starts on, so the preview can point at it. */
   line: number
+  /**
+   * Bold, italics, underline, superscript and subscript from the Doc, one number per character
+   * (richText.ts), keyed by the piece they belong to: "text", "a0" (an answer), "a0.fb" (its
+   * feedback), "fb.general", "fb.correct", "fb.incorrect". Absent when nothing is formatted.
+   */
+  marks?: Record<string, number[]>
 }
 
 export type IssueSeverity = 'error' | 'warning'
@@ -148,6 +154,8 @@ export interface DocLine {
   heading: boolean
   /** 1–6 for Heading 1–6, 0 for Title and Subtitle. Absent for ordinary text. */
   headingLevel?: number
+  /** Formatting kept for Canvas, one number per character of `text` (richText.ts). Absent when none. */
+  marks?: number[]
 }
 
 // ─── Creating a quiz in Canvas ─────────────────────────────────────────────────

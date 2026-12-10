@@ -27,6 +27,7 @@ import { addTabRequest, clearTabRequest, fillTabRequests, withoutAppNotes, newes
 import type { FixedLine as WrittenLine } from './ipc/reformat'
 import type { FixedLine, ReformatResult as RuleResult } from './ipc/reformat'
 import { docToLines, listTabs, type DocsDocument } from './ipc/docLines'
+import { carryMarks } from './ipc/richText'
 import { parseQuiz } from './ipc/quizFormat'
 import { splitDocument, quizSections } from './ipc/quizSplit'
 import { diffQuizzes } from './ipc/quizDiff'
@@ -629,6 +630,8 @@ async function writeAppTab(
   // person was reading): writing them over edits made since would undo those edits without a word.
   if (basedOn && current.revisionId && current.revisionId !== basedOn) throw new Error(EDITED_SINCE_READ)
   const docTitle = current.title ?? 'Quiz questions'
+  // The app's lines are plain text: give each back the bold, italics and the rest of the line it came from.
+  lines = carryMarks(withoutAppNotes(docToLines(current, sourceTabId ?? undefined)), lines)
   const existing = appTabFor(current, sourceTabId)
   let result: { target: WriteTarget; revisionId: string | null } | null = null
   if (existing) {

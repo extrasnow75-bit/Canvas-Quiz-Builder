@@ -39,6 +39,7 @@ import type {
   QuizEngine,
 } from './quizModel'
 import { canBuild } from './quizPayloads'
+import { attachMarks } from './richText'
 
 // ─── Line patterns ─────────────────────────────────────────────────────────────
 
@@ -438,6 +439,9 @@ export function parseQuiz(input: Array<DocLine | string>): ParseResult {
       null,
     )
   }
+
+  // Bold, italics and the rest, found again for each question now that it has been read.
+  attachMarks(questions, lines, issues)
 
   return survey ? { questions, issues, survey } : { questions, issues }
 }
@@ -1038,6 +1042,25 @@ export function engineIssues(questions: Question[], engine: QuizEngine, survey?:
           line: q.line,
           question: index,
         })
+    }
+    // New Quizzes builds a fill in the blank question from plain text around its blanks, and
+    // writes True and False itself.
+    if (engine === 'new' && q.type === 'fill_in_blank' && q.marks?.text) {
+      out.push({
+        severity: 'warning',
+        message: 'New Quizzes keeps no bold, italics or other formatting in a fill in the blank question, so its text is sent plain. Add any formatting in Canvas after uploading.',
+        line: q.line,
+        question: index,
+        canvasTodo: true,
+      })
+    }
+    if (engine === 'new' && q.type === 'true_false' && Object.keys(q.marks ?? {}).some((k) => /^a\d+$/.test(k))) {
+      out.push({
+        severity: 'warning',
+        message: 'New Quizzes always shows the choices of a true/false question as plain True and False, so their formatting is not sent. Nothing needs to change.',
+        line: q.line,
+        question: index,
+      })
     }
   })
   return out
