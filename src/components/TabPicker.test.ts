@@ -26,5 +26,9 @@ describe('tab tick list', () => {
   it('Tick all ticks each tab with questions once, keeping the choice already made', () => {
     expect(tickAll(tabs, ['a'])).toEqual(['a', 'b'])
     expect(tickAll(tabs, ['b'])).toEqual(['a1', 'b'])
+    // With two fixed versions, the newest (as the app ticks by default), not the last listed.
+    const two = [...tabs, t('a2', 'Reformatted questions 2', { app: true, original: 'a', depth: 1 })]
+    two[2] = { ...two[2], newest: true }
+    expect(tickAll(two, ['b'])).toEqual(['a1', 'b'])
   })
 })

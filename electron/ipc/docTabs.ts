@@ -22,7 +22,8 @@ export function originalOf(tabs: TabInfo[], tab: TabInfo): string | null {
   const parent = tab.parentId ? tabs.find((t) => t.id === tab.parentId) : undefined
   if (parent && !isAppTab(parent)) return parent.id
   if (parent) return null
-  const originals = tabs.filter((t) => !isAppTab(t))
+  // Top-level originals only: a sub-tab inside the original (an answer key, say) does not count.
+  const originals = tabs.filter((t) => !isAppTab(t) && !t.parentId)
   return originals.length === 1 ? originals[0].id : null
 }
 

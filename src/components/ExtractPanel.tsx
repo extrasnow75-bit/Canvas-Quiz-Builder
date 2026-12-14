@@ -295,7 +295,7 @@ export function ExtractPanel({ site, onSiteChange, onTokenResult, disabled, open
           {courses && courses.length > 0 && (
             <fieldset className="m-0 p-0 border-0 min-w-0 space-y-2" disabled={!!job}>
               <legend className="p-0 text-[13px] font-bold text-gray-800">Choose a course</legend>
-              <p role="status" className="m-0 flex items-center gap-2 min-h-9 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-gray-200 text-[12.5px] text-gray-900">
+              <p className="m-0 flex items-center gap-2 min-h-9 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-gray-200 text-[12.5px] text-gray-900">
                 {course ? <><b>Course:</b> {course.name}</> : <span className="text-gray-700">No course chosen yet</span>}
               </p>
               <div className="flex flex-wrap gap-2">

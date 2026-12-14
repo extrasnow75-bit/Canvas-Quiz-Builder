@@ -41,8 +41,8 @@ every question, are left out with a note; places where Canvas keeps no formattin
 ## Fixing badly formatted questions
 
 **Fix automatically** in step 3 writes every quiz in the template format to the **Reformatted
-questions** tab of the same Google Doc, each under its own heading. Each original tab has one such
-tab, inside it: the app's fixes and Gemini's both go there, and earlier versions are in the Doc's version history.
+questions** tab of the same Google Doc, each under its own heading. Each original tab gets its own
+Reformatted questions tab, nested inside it: the app's fixes and Gemini's both go there, and earlier versions are in the Doc's version history.
 The original tab is not touched. The tab starts with a time stamp and notes, and every line changed
 in the latest write is highlighted (yellow for the app, light orange for Gemini), so the faculty member
 can compare it with the original. Replacing a tab that may have been edited since the app wrote it

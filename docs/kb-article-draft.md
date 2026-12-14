@@ -82,6 +82,10 @@ The main screen is four steps, then *Upload to Canvas*.
 
 Choose the Google Doc from the built-in Google Drive list (Recent, My Drive, Shared with me, or search), or paste its link. The app reads the Doc and lists every quiz it finds. Choose another doc starts over; Read again picks up edits you have made in the Doc since.
 
+If the Doc has tabs, step 1 lists them with ticks. Every tab with questions starts ticked, so quizzes on separate tabs upload together. A Reformatted questions tab is listed under the tab it was made from; tick one or the other, never both.
+
+Or, under Option B, extract quizzes from a Canvas course: choose the course from the list (it narrows as you type), tick its quizzes, and the app writes their questions to a new Google Doc in your My Drive. Under each quiz title the Doc says, in red bold, whether it came from a Classic Quiz or a New Quiz, and a survey also gets its Quiz type: line.
+
 ### Step 2: Select Classic or New Quizzes
 
 Choose *Classic Quizzes* or *New Quizzes* for every quiz at once, then change any single quiz in the *Build as* column if needed. A type a quiz cannot be built as is struck through, with the reason.

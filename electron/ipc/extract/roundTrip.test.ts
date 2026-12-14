@@ -112,7 +112,7 @@ describe('an extracted document read back in step 2', () => {
 
   it('writes "Classic Quiz" or "New Quiz" in red bold 11-point Arial, and step 2 skips it', () => {
     expect(kindLine('new')).toContain('>New Quiz<')
-    expect(kindLine('classic')).toMatch(/font-weight:bold;color:#ff0000;font-size:11pt/)
+    expect(kindLine('classic')).toMatch(/font-size:11pt.*font-weight:bold;color:#ff0000;">Classic Quiz</)
     expect(kindLine('classic')).toContain('font-family:Arial')
     const parsed = parseQuiz(['Quiz 1', 'New Quiz', 'Points: 1', '1) Pick one', '*a) Yes', 'b) No'].map((text, i) => ({ text, bold: false, bullet: false, heading: i === 0 })))
     expect(parsed.issues).toEqual([])

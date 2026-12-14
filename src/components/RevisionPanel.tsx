@@ -19,6 +19,8 @@ export function RevisionPanel(props: {
   hasGemini: boolean
   /** Called after an accepted revision is written, with the tab it went to (the Reformatted questions tab). */
   onApplied(stamp: string, target: { fileId: string; name: string; tabId: string | null }): void
+  /** Told whether the panel holds work that switching tabs would lose: a typed change, a request, a proposal. */
+  onHolding?(holding: boolean): void
 }) {
   const [instruction, setInstruction] = useState('')
   const [busy, setBusy] = useState<'asking' | 'writing' | null>(null)
@@ -32,6 +34,9 @@ export function RevisionPanel(props: {
 
   // A proposal belongs to the tab as it was read: the panel is remounted on every read, and the
   // proposal held in the main process goes with it.
+  const holding = busy !== null || !!proposal || !!instruction.trim()
+  useEffect(() => props.onHolding?.(holding), [holding])
+  useEffect(() => () => props.onHolding?.(false), [])
   const held = useRef<string | null>(null)
   held.current = proposal?.proposalId ?? null
   useEffect(() => () => {

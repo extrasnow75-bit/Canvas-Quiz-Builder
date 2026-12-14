@@ -35,6 +35,9 @@ describe('Doc tabs', () => {
     expect(originalOf(one, one[1])).toBe('x')
     const two = [tab('x', 'Q1'), tab('y', 'Q2'), tab('r', 'Reformatted questions')]
     expect(originalOf(two, two[2])).toBeNull()
+    // A sub-tab inside the original (an answer key) does not make it a second original.
+    const nested = [tab('x', 'Questions'), tab('k', 'Answer key', 'x'), tab('r', 'Reformatted questions')]
+    expect(originalOf(nested, nested[2])).toBe('x')
   })
 
   it('keeps one tab per family, the one ticked last, in the Doc’s order', () => {

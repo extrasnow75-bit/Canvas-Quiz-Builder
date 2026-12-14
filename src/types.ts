@@ -60,6 +60,10 @@ export interface DocTab extends TabInfo {
   app: boolean
   /** For an app tab, the tab it was made from, when the app knows. */
   original: string | null
+  /** The app tab step 1 treats as the current fix of its original: the newest. */
+  newest?: boolean
+  /** Too long for the app to read. */
+  tooLong?: boolean
   quizzes: number
   questions: number
   problems: number
@@ -88,8 +92,10 @@ export type ReadDocResult =
       tabIds: string[]
       /** The tab step 3's fixes work on: one of the ticked tabs. */
       tabId: string | null
-      /** The app's own tab it opened instead of the first one, because it is the newest fixed version. */
-      openedNewest: string | null
+      /** Tabs whose newest fixed version the app ticked in their place, by the original tab's name. */
+      openedNewest: string[]
+      /** Ticked tabs, as chosen last time, that have a newer fixed version not ticked. */
+      unusedFixes: string[]
       /** The heading level quizzes were split at, or null for a one-quiz Doc. */
       level: number | null
       /** Heading levels with questions under them, to offer as a choice. */

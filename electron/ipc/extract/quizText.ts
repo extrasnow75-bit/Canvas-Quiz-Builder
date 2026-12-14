@@ -120,8 +120,7 @@ export function feedbackLine(label: string, text: string): string {
  * bold 11-point Arial, as the template's labels are. For the reader only: the Quiz Creator skips it.
  */
 export function kindLine(kind: 'classic' | 'new'): string {
-  const text = kind === 'new' ? 'New Quiz' : 'Classic Quiz'
-  return `<p style="font-family:${FONT};font-size:11pt;margin:0;"><span style="font-weight:bold;color:${RED};font-size:11pt;">${text}</span></p>`
+  return markupLine(kind === 'new' ? 'New Quiz' : 'Classic Quiz')
 }
 
 /**
