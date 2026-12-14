@@ -11,7 +11,7 @@ vi.mock('electron', () => ({ app: { getPath: () => '' }, safeStorage: {}, shell:
 import type { CanvasQuestion } from './quizExport'
 const { formatQuestion, surveyLine } = await import('./quizExport')
 const { formatNewQuizQuestion } = await import('./newQuizFormat')
-const { kindLine } = await import('./quizText')
+const { kindLine, line, markupLine } = await import('./quizText')
 const { extractionStampText, htmlDocument } = await import('./html')
 
 const decode = (s: string) =>
@@ -93,7 +93,7 @@ function document(quizzes: Array<{ title: string; module?: string; survey?: stri
     if (quiz.module) parts.push(`<h3>${quiz.module}</h3>`)
     parts.push(kindLine(quiz.kind ?? 'classic'))
     const survey = surveyLine(quiz.survey)
-    if (survey) parts.push(`<p>${survey}</p>`)
+    if (survey) parts.push(markupLine(survey))
     parts.push(...quiz.body, '<p>&nbsp;</p>')
   }
   return htmlDocument('BIOL 101 Quiz Questions', parts)
@@ -105,6 +105,11 @@ function classicBody(questions: CanvasQuestion[], survey = false): string[] {
 }
 
 describe('an extracted document read back in step 2', () => {
+  it('writes quiz text in 11-point Arial, and the survey line in red bold, as the Template Quiz does', () => {
+    expect(line('1) Pick one')).toContain('font-size:11pt')
+    expect(markupLine('Quiz type: Graded survey')).toMatch(/font-size:11pt.*font-weight:bold;color:#ff0000;">Quiz type: Graded survey</)
+  })
+
   it('writes "Classic Quiz" or "New Quiz" in red bold 11-point Arial, and step 2 skips it', () => {
     expect(kindLine('new')).toContain('>New Quiz<')
     expect(kindLine('classic')).toMatch(/font-weight:bold;color:#ff0000;font-size:11pt/)

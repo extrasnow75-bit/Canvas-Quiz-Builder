@@ -32,6 +32,7 @@ import {
   indexToLetter,
   kindLine,
   line,
+  markupLine,
   noteLine,
   num,
   numericLines,
@@ -531,7 +532,7 @@ export async function buildQuizzesHtml(
     }
     parts.push(kindLine(quiz.kind))
     const survey = quiz.kind === 'classic' ? surveyLine(quiz.quiz?.quiz_type) : null
-    if (survey) parts.push(line(survey))
+    if (survey) parts.push(markupLine(survey))
 
     if ('failed' in got) {
       if (got.kind === 'new') {

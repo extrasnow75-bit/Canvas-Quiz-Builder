@@ -16,6 +16,7 @@
 - **Two options in step 1.** Step 1 is now "Choose the quiz questions". Option A is the Google Doc, as before. Option B extracts quizzes from a Canvas course. Both start closed; opening one closes the other, and the option you used last opens next time.
 - **Extract quizzes from a Canvas course.** Search for a course, and Option B lists its quizzes, Classic and New, grouped by module, with whether each is a survey or graded survey. Tick up to 200 and choose Extract: the app extracts their questions into a new Google Doc in your My Drive, in the template layout, then reads that Doc in step 1. Nothing in Canvas changes. This is the quiz extraction from Canvas Extractor Tools, built in.
 - **Second copies.** Step 4 marks the course the quizzes came from, and warns if it is ticked: uploading there makes second copies.
+- **Same look as the Template Quiz.** The extracted Doc is in 11-point Arial throughout, and the survey line ("Quiz type: Survey" or "Quiz type: Graded survey") is in the red bold markup, like the other labels.
 - **Classic Quiz or New Quiz.** The Doc says under each quiz title which kind of quiz it came from, in red bold. It is a note for you: the quiz type you upload as is still chosen in step 2.
 - **Item banks.** Questions drawn from an item bank or question group can't all be extracted. The app says how many quizzes are affected, and the Doc marks them in red.
 
