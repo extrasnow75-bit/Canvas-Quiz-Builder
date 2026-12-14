@@ -263,7 +263,7 @@ export function parseQuiz(input: Array<DocLine | string>): ParseResult {
       continue
     }
     if (/^graded\s+survey$/i.test(m[1].trim())) survey = 'graded_survey'
-    else if (/^survey$/i.test(m[1].trim())) survey = 'survey'
+    else if (/^(?:ungraded\s+)?survey$/i.test(m[1].trim())) survey = 'survey'
   }
 
   const finish = () => {
