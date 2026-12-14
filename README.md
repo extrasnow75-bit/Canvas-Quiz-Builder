@@ -15,7 +15,9 @@ been tested against a real Canvas course.
 1. **Choose the quiz questions.** Option A: choose a Google Doc in the Drive picker built into
    step 1, or paste its link. A Doc can hold several quizzes: each heading above a set of questions
    starts a quiz and gives it its title (the app uses the heading level directly above the
-   questions, and you can choose another). If the Doc has tabs, choose the tab.
+   questions, and you can choose another). If the Doc has tabs, tick the tabs to read: every tab with
+   questions starts ticked, so quizzes on separate tabs upload together. A Reformatted questions
+   tab is listed under the tab it was made from and is ticked in its place (one or the other, never both).
    Option B: extract quizzes from a Canvas course. Choose a course, tick its quizzes (Classic or
    New), and the app extracts their questions into a new Google Doc in your My Drive, in the
    template layout, then reads that Doc in step 1 as if you had chosen it. Nothing in Canvas changes.
@@ -39,8 +41,8 @@ every question, are left out with a note; places where Canvas keeps no formattin
 ## Fixing badly formatted questions
 
 **Fix automatically** in step 3 writes every quiz in the template format to the **Reformatted
-questions** tab of the same Google Doc, each under its own heading. The Doc has one such tab: the
-app's fixes and Gemini's both go there, and earlier versions are in the Doc's version history.
+questions** tab of the same Google Doc, each under its own heading. Each original tab has one such
+tab, inside it: the app's fixes and Gemini's both go there, and earlier versions are in the Doc's version history.
 The original tab is not touched. The tab starts with a time stamp and notes, and every line changed
 in the latest write is highlighted (yellow for the app, light orange for Gemini), so the faculty member
 can compare it with the original. Replacing a tab that may have been edited since the app wrote it

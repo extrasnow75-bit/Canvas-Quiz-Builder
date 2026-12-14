@@ -19,6 +19,13 @@
 - **Classic Quiz or New Quiz.** The Doc says under each quiz title which kind of quiz it came from, in red bold. It is a note for you: the quiz type you upload as is still chosen in step 2.
 - **Item banks.** Questions drawn from an item bank or question group can't all be extracted. The app says how many quizzes are affected, and the Doc marks them in red.
 
+**Quizzes on several tabs upload together**
+
+- **Tick the tabs.** When a Doc has tabs, step 1 lists them with ticks instead of a dropdown, with the number of quizzes and questions on each. Every tab with questions starts ticked, and step 2 lists their quizzes grouped by tab. The app remembers which tabs you ticked for each Doc.
+- **No quiz twice.** A Reformatted questions tab is now made inside the tab it came from, and is listed under it. Ticking one of the pair unticks the other.
+- **Fix one tab at a time.** With several tabs ticked, step 3 lists them, each with its own Fix this tab button.
+- **Option B course list.** Choosing a course to extract from now works like step 4: a list grouped by term that narrows as you type.
+
 **Bold, italics and other formatting reach Canvas**
 
 - **Formatting kept.** Bold, italics, underline, superscript and subscript in the Doc go to Canvas in the question, the choices of multiple choice, multiple answer and ordering questions, and the feedback, in both Classic and New Quizzes. Step 2 shows them as Canvas will get them, and the Reformatted questions tab keeps them.

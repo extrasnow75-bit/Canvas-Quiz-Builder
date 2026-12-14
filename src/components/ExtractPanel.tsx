@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Loader2, RefreshCw } from 'lucide-react'
 import type { CourseChoice, ExtractQuiz } from '../types'
-import { DEFAULT_SITE, siteHost, visibleGroups } from './courseFilter'
+import { DEFAULT_SITE, NO_TERM_GROUP, siteHost, visibleGroups } from './courseFilter'
+import { ROLE_LABEL, ROLE_STYLE } from './MultiCoursePicker'
 import { ErrorText, cleanErrorMessage } from './ErrorText'
 import { OptionHeader } from './OptionHeader'
 
@@ -292,46 +293,64 @@ export function ExtractPanel({ site, onSiteChange, onTokenResult, disabled, open
           )}
 
           {courses && courses.length > 0 && (
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-end gap-x-3 gap-y-1.5">
-                <label className="flex-1 min-w-[12rem] text-[13px] font-bold text-gray-800">
-                  Search your courses
-                  <input
-                    type="search"
-                    value={courseQuery}
-                    onChange={(e) => setCourseQuery(e.target.value)}
-                    placeholder="Course name or code"
-                    spellCheck={false}
-                    disabled={!!job}
-                    className="mt-1 block w-full border-2 border-gray-500 rounded-xl px-3 py-2 text-[13.5px] font-normal disabled:opacity-60 focus:outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-brand"
-                  />
-                </label>
-                <label className="flex items-center gap-1.5 pb-2 text-[12.5px] text-gray-800 whitespace-nowrap cursor-pointer">
-                  <input type="checkbox" checked={showEnded} onChange={() => setShowEnded((s) => !s)} disabled={!!job} className="w-4 h-4 accent-brand" />
+            <fieldset className="m-0 p-0 border-0 min-w-0 space-y-2" disabled={!!job}>
+              <legend className="p-0 text-[13px] font-bold text-gray-800">Choose a course</legend>
+              <p role="status" className="m-0 flex items-center gap-2 min-h-9 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-gray-200 text-[12.5px] text-gray-900">
+                {course ? <><b>Course:</b> {course.name}</> : <span className="text-gray-700">No course chosen yet</span>}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <label htmlFor={`${id}-cq`} className="sr-only">Search your courses</label>
+                <input
+                  id={`${id}-cq`}
+                  type="search"
+                  value={courseQuery}
+                  onChange={(e) => setCourseQuery(e.target.value)}
+                  placeholder="Search by course name or code"
+                  spellCheck={false}
+                  className="flex-1 min-w-0 border-2 border-gray-500 rounded-xl px-3.5 py-2 text-[13.5px] disabled:opacity-60 focus:outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-brand"
+                />
+                <label className="flex items-center gap-1.5 text-[12.5px] text-gray-800 whitespace-nowrap px-1 cursor-pointer">
+                  <input type="checkbox" checked={showEnded} onChange={() => setShowEnded((s) => !s)} className="w-3.5 h-3.5 accent-brand" />
                   Show ended courses
                 </label>
               </div>
-              <label className="block text-[13px] font-bold text-gray-800">
-                Course
-                <select
-                  value={courseId}
-                  disabled={!!job}
-                  onChange={(e) => chooseCourse(e.target.value)}
-                  className="mt-1 block w-full border-2 border-gray-500 rounded-xl px-3 py-2 text-[13.5px] font-normal bg-white disabled:opacity-60 focus:outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-brand"
-                >
-                  <option value="">{groups.length === 0 ? (courseQuery ? `No courses match “${courseQuery}”` : 'Every course here has ended') : 'Choose a course'}</option>
-                  {groups.map((g) => (
-                    <optgroup key={`${g.term}-${g.ended}`} label={g.ended ? `${g.term} (ended)` : g.term}>
-                      {g.courses.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-            </div>
+              <div className="border border-gray-200 rounded-xl max-h-[300px] overflow-y-auto" role="region" aria-label="Your courses" tabIndex={-1}>
+                {groups.length === 0 && (
+                  <p className="m-0 p-3.5 text-[13px] text-gray-700">
+                    {courseQuery ? `No courses match “${courseQuery}”.` : 'Every course here has ended. Tick “Show ended courses” to see them.'}
+                  </p>
+                )}
+                {groups.map((g, gi) => (
+                  <div key={`${g.term}-${g.ended}`} role="group" aria-labelledby={`${id}-cg${gi}`}>
+                    <div className="sticky top-0 z-10 bg-[#dbe7fb] px-3 py-1.5 flex items-center gap-2">
+                      <span id={`${id}-cg${gi}`} className="text-[12px] font-black uppercase tracking-wider text-[#0a2a6b]">{g.term}</span>
+                      <span className="text-[12px] text-[#0a2a6b]">
+                        {g.term === NO_TERM_GROUP ? 'sandbox, master and template courses' : g.ended ? 'ended' : ''}
+                      </span>
+                    </div>
+                    {g.courses.map((c) => {
+                      const on = c.id === courseId
+                      return (
+                        <label
+                          key={c.id}
+                          className={`flex items-center gap-3 px-3 py-2 border-t border-gray-100 cursor-pointer ${on ? 'bg-[#eef3fc] shadow-[inset_0_0_0_2px_#0033a0]' : 'hover:bg-blue-50'}`}
+                        >
+                          <input type="radio" name={`${id}-course`} value={c.id} checked={on} onChange={() => chooseCourse(c.id)} className="w-4 h-4 flex-shrink-0 accent-brand" />
+                          <span className="flex-1 min-w-0">
+                            <b className="block text-[13.5px] text-gray-900">{c.name}</b>
+                            {c.code && <small className="text-xs text-gray-700">{c.code}</small>}
+                          </span>
+                          {c.ended && <span className="text-[10.5px] font-black rounded-full px-2 py-0.5 bg-gray-100 text-gray-700">ENDED</span>}
+                          <span className={`text-[10.5px] font-black rounded-full px-2 py-0.5 flex-shrink-0 ${ROLE_STYLE[c.role]}`}>
+                            {c.roleLabel || ROLE_LABEL[c.role]}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            </fieldset>
           )}
 
           {quizzesBusy && (

@@ -5,12 +5,12 @@ import type { CourseChoice } from '../types'
 import { countCourses, DEFAULT_SITE, NO_TERM_GROUP, siteHost, visibleGroups } from './courseFilter'
 import { ErrorText, cleanErrorMessage } from './ErrorText'
 
-const ROLE_STYLE = {
+export const ROLE_STYLE = {
   teacher: 'bg-indigo-100 text-indigo-900',
   ta: 'bg-amber-100 text-amber-900',
   designer: 'bg-green-100 text-green-900',
 } as const
-const ROLE_LABEL = { teacher: 'Teacher', ta: 'TA', designer: 'Designer' } as const
+export const ROLE_LABEL = { teacher: 'Teacher', ta: 'TA', designer: 'Designer' } as const
 
 interface Props {
   /** The chosen courses, in the order they were ticked. */

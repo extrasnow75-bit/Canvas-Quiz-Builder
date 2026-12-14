@@ -356,8 +356,9 @@ export function clearTabRequest(tabId: string, endIndex: number): object | null 
   return { deleteContentRange: { range: { startIndex: 1, endIndex: endIndex - 1, tabId } } }
 }
 
-export function addTabRequest(title: string): object {
-  return { addDocumentTab: { tabProperties: { title } } }
+/** A new tab, inside `parentTabId` when given: the Reformatted questions tab sits inside the tab it came from. */
+export function addTabRequest(title: string, parentTabId?: string | null): object {
+  return { addDocumentTab: { tabProperties: { title, ...(parentTabId ? { parentTabId } : {}) } } }
 }
 
 /** Link straight to a tab. */

@@ -23,6 +23,7 @@ import {
   type ListFilesArgs,
 } from './ipc/googleDrive'
 import { reformatDocument, problemsOf, addGuessWarnings, carriedGuessNotes, type DocumentFix } from './ipc/docReformat'
+import { normalizeTabs, defaultTabs, originalOf, isAppTab, APP_TAB_TITLE } from './ipc/docTabs'
 import { addTabRequest, clearTabRequest, fillTabRequests, withoutAppNotes, newestAppTab, stampFor, tabUrl, uniqueTabTitle, GEMINI_TAB_TITLE, TAB_BASE_TITLE, type HeaderNotes, type TabKind } from './ipc/docsWrite'
 import type { FixedLine as WrittenLine } from './ipc/reformat'
 import type { FixedLine, ReformatResult as RuleResult } from './ipc/reformat'
@@ -290,6 +291,8 @@ ipcMain.handle(
     args: {
       fileId: string
       tabId?: string | null
+      /** The ticked tabs, as step 1 read them. */
+      tabIds?: string[]
       level?: number | null
       picks: Array<{ index: number; title: string; engine: QuizEngine }>
       courses: RunCourse[]
@@ -320,7 +323,8 @@ ipcMain.handle(
     // Read the Doc again: the questions sent to Canvas are the ones in it now.
     let read: Awaited<ReturnType<typeof readQuizzes>>
     try {
-      read = await readQuizzes({ fileId: args.fileId, tabId: args.tabId ?? undefined, refresh: true, level: args.level })
+      const tabIds = Array.isArray(args.tabIds) ? args.tabIds.filter((t): t is string => typeof t === 'string') : undefined
+      read = await readQuizzes({ fileId: args.fileId, tabId: args.tabId ?? undefined, tabIds, refresh: true, level: args.level })
     } catch (err) {
       return { ok: false as const, message: toUserMessage(err, 'The Google Doc could not be read again before uploading.') }
     }
@@ -482,35 +486,110 @@ const MAX_DOC_LINES = 20_000
 /** Lines Gemini is sent at once: past this a request is slow, costly and less reliable. */
 const MAX_GEMINI_LINES = 1500
 
-async function readQuizzes(args: { fileId: string; tabId?: string; refresh?: boolean; level?: number | null }) {
+type ReadArgs = { fileId: string; tabId?: string; tabIds?: string[]; refresh?: boolean; level?: number | null }
+
+/** Ticked tabs remembered per Doc, so reopening a Doc ticks the same tabs. Kept for the last 30 Docs. */
+function savedTabs(fileId: string): string[] | null {
+  return readSettings().docTabs?.[fileId] ?? null
+}
+function saveTabs(fileId: string, ids: string[]): void {
+  const all = { ...(readSettings().docTabs ?? {}) }
+  delete all[fileId]
+  all[fileId] = ids
+  const keys = Object.keys(all)
+  for (const k of keys.slice(0, Math.max(0, keys.length - 30))) delete all[k]
+  updateSettings({ docTabs: all })
+}
+
+/**
+ * Read a Google Doc's questions: the document's tabs, and the questions in the ticked ones (see
+ * docTabs.ts for which are ticked when the person has not chosen). `refresh` fetches it again,
+ * after someone has edited it. `tabId` is the tab step 3 works on when several are ticked.
+ */
+async function readQuizzes(args: ReadArgs) {
   if (!lastDoc || lastDoc.fileId !== args.fileId || args.refresh) {
     lastDoc = { fileId: args.fileId, doc: (await getGoogleDocStructure(args.fileId)) as DocsDocument }
   }
   const { doc } = lastDoc
   const tabs = listTabs(doc)
-  // With no tab asked for, open the newest tab the app wrote: the fixed questions, not the original.
-  const newest = args.tabId ? null : newestAppTab(tabs, (id) => docToLines(doc, id).slice(0, 5).filter((l) => l.heading).map((l) => l.text))
-  const tabId = args.tabId && tabs.some((t) => t.id === args.tabId) ? args.tabId : newest?.id ?? tabs[0]?.id
-  const lines = docToLines(doc, tabId)
-  if (lines.length > MAX_DOC_LINES) {
-    throw new Error(`This tab is too long for the app to read (${lines.length.toLocaleString()} lines). Split the questions into smaller Docs or tabs, then try again.`)
+
+  // Each tab read once per call, at a heading level (null: the level that fits that tab).
+  const memo = new Map<string, ReturnType<typeof readTab>>()
+  function readTab(tabId: string, level: number | null) {
+    const lines = docToLines(doc, tabId)
+    if (lines.length > MAX_DOC_LINES) return { lines, tooLong: true as const, trial: null, quizzes: [] as never[] }
+    const content = withoutAppNotes(lines)
+    const trial = reformatDocument(content, level)
+    const several = trial.quizzes.length > 1
+    const quizzes = trial.quizzes.map((q) => {
+      const result = parseQuiz(q.source)
+      return { title: q.title, lines: q.source, result, fixPreview: previewFixes(q.title, result, q.result, several) }
+    })
+    addGuessWarnings(lines, quizzes)
+    return { lines, tooLong: false as const, trial, quizzes }
   }
-  // The Doc's quizzes, each with its questions as they are now and what the automatic fixes would do.
-  const content = withoutAppNotes(lines)
-  const trial = reformatDocument(content, args.level)
-  const several = trial.quizzes.length > 1
-  const quizzes = trial.quizzes.map((q, i) => {
-    const result = parseQuiz(q.source)
-    return { index: i, title: q.title, lines: q.source, result, fixPreview: previewFixes(q.title, result, q.result, several) }
+  const tabAt = (tabId: string, level: number | null = null) => {
+    const key = `${tabId}|${level}`
+    if (!memo.has(key)) memo.set(key, readTab(tabId, level))
+    return memo.get(key)!
+  }
+  const questionsIn = (tabId: string) => tabAt(tabId).quizzes.reduce((n, q) => n + Math.max(q.result.questions.length, q.fixPreview.questionsAfterFix), 0)
+  const headerOf = (id: string) => docToLines(doc, id).slice(0, 5).filter((l) => l.heading).map((l) => l.text)
+
+  const asked = args.tabIds?.length ? args.tabIds : args.tabId ? [args.tabId] : savedTabs(args.fileId)
+  let tabIds = asked ? normalizeTabs(tabs, asked) : []
+  const chosen = tabIds.length > 0
+  if (!chosen) tabIds = defaultTabs(tabs, questionsIn, (c) => newestAppTab(c, headerOf))
+  const focus = args.tabId && tabIds.includes(args.tabId) ? args.tabId : (tabIds[0] ?? null)
+  // The heading level is a choice only with one tab ticked; with several, each tab finds its own.
+  const single = tabIds.length === 1
+  const level = single ? (args.level ?? null) : null
+
+  const quizzes: Array<ReturnType<typeof readTab>['quizzes'][number] & { index: number; tabId: string; tabLabel: string }> = []
+  for (const id of tabIds) {
+    const read = tabAt(id, level)
+    const tab = tabs.find((t) => t.id === id)!
+    if (read.tooLong) {
+      throw new Error(`The “${tab.title}” tab is too long for the app to read (${read.lines.length.toLocaleString()} lines). Split the questions into smaller Docs or tabs, then try again.`)
+    }
+    const original = originalOf(tabs, tab)
+    const tabLabel = original ? (tabs.find((t) => t.id === original)?.title ?? tab.title) : tab.title
+    for (const q of read.quizzes) quizzes.push({ ...q, index: quizzes.length, tabId: id, tabLabel })
+  }
+  const focusRead = focus ? tabAt(focus, level) : null
+  const split = single && focusRead?.trial ? focusRead.trial.split : { level: null, levels: [] as number[] }
+  const tabList = tabs.map((t) => {
+    const r = tabAt(t.id)
+    return {
+      ...t,
+      app: isAppTab(t),
+      original: originalOf(tabs, t),
+      quizzes: r.quizzes.length,
+      questions: questionsIn(t.id),
+      problems: r.quizzes.reduce((n, q) => n + q.fixPreview.problems, 0),
+    }
   })
-  addGuessWarnings(lines, quizzes)
-  return { doc, tabs, tabId: tabId ?? null, openedNewest: newest?.title ?? null, trial, quizzes, fingerprint: `${tabId}|${trial.split.level}|${fingerprintOf(quizzes)}` }
+  // When the app ticked a fixed tab for the person, step 1 says so.
+  const openedNewest = chosen ? null : (tabIds.map((id) => tabs.find((t) => t.id === id)!).find((t) => isAppTab(t))?.title ?? null)
+  return {
+    doc,
+    tabs: tabList,
+    tabIds,
+    tabId: focus,
+    chosen,
+    openedNewest,
+    split,
+    quizzes,
+    fingerprint: `${tabIds.join(',')}|${split.level}|${fingerprintOf(quizzes)}`,
+  }
 }
 
-ipcMain.handle('quiz:readDoc', async (_e, args: { fileId: string; tabId?: string; refresh?: boolean; level?: number | null }) => {
+ipcMain.handle('quiz:readDoc', async (_e, args: ReadArgs) => {
   try {
-    const { doc, tabs, tabId, openedNewest, trial, quizzes, fingerprint } = await readQuizzes(args)
+    const { doc, tabs, tabIds, tabId, chosen, openedNewest, split, quizzes, fingerprint } = await readQuizzes(args)
     shownQuizzes.set(args.fileId, fingerprint)
+    // Only a choice the person made is remembered, not the app's own default.
+    if (chosen && args.tabIds?.length) saveTabs(args.fileId, tabIds)
 
     let manualEditAt: string | null = null
     const written = appWrites.get(args.fileId)
@@ -522,10 +601,11 @@ ipcMain.handle('quiz:readDoc', async (_e, args: { fileId: string; tabId?: string
       ok: true as const,
       title: doc.title ?? '',
       tabs,
+      tabIds,
       tabId,
       openedNewest,
-      level: trial.split.level,
-      levels: trial.split.levels,
+      level: split.level,
+      levels: split.levels,
       quizzes,
       manualEditAt,
     }
@@ -572,7 +652,6 @@ function findTab(doc: DocsDocument, test: (t: any) => boolean): any {
 }
 
 /** The app's own tabs, as titled now and by earlier versions ("Reformatted questions 2", "Revised by Gemini"). */
-const APP_TAB_TITLE = new RegExp(`^(?:${TAB_BASE_TITLE}(?: \\d+)?|${GEMINI_TAB_TITLE})$`, 'i')
 const titleOf = (t: any): string => (t?.tabProperties?.title ?? '').trim()
 
 /**
@@ -582,16 +661,21 @@ const titleOf = (t: any): string => (t?.tabProperties?.title ?? '').trim()
 const lastAppWrite = new Map<string, string>()
 
 /**
- * The one tab the app writes in a Doc, for its own fixes and Gemini's alike: the tab being fixed
- * when that is already one of the app's, else the "Reformatted questions" tab, or null when the Doc
- * has none yet. The faculty member's original tab is never written. Earlier versions of each write
- * are in the Doc's version history.
+ * The app tab for the tab being fixed, for its own fixes and Gemini's alike: the tab itself when
+ * it is already one of the app's; else the app tab inside it; else, in a Doc with only one original
+ * tab, the "Reformatted questions" tab earlier versions put at the top level; else null, and a new
+ * one is made inside it. The faculty member's original tab is never written. Earlier versions of
+ * each write are in the Doc's version history.
  */
 function appTabFor(doc: DocsDocument, sourceTabId: string | null | undefined): any {
   const source = sourceTabId ? findTab(doc, (t) => t?.tabProperties?.tabId === sourceTabId) : null
   // Only by its tab's title: a Doc's own title says nothing about which tab is the faculty member's.
   if (source && APP_TAB_TITLE.test(titleOf(source))) return source
-  return findTab(doc, (t) => titleOf(t).toLowerCase() === TAB_BASE_TITLE.toLowerCase())
+  const inside = ((source?.childTabs ?? []) as any[]).filter((t) => APP_TAB_TITLE.test(titleOf(t)))
+  if (inside.length) return inside[inside.length - 1]
+  const tabs = listTabs(doc)
+  if (tabs.filter((t) => !isAppTab(t)).length > 1) return null
+  return (doc as any).tabs?.find((t: any) => titleOf(t).toLowerCase() === TAB_BASE_TITLE.toLowerCase()) ?? null
 }
 
 /** Writing from another tab replaces the app's tab: ask first if anyone may have typed in it since the app wrote it. */
@@ -645,7 +729,13 @@ async function writeAppTab(
     if (await canEditFile(fileId)) {
       try {
         const title = uniqueTabTitle(listTabs(current).map((t) => t.title))
-        const added = await docsBatchUpdate(fileId, [addTabRequest(title)])
+        // Inside the tab it came from, so the Doc shows which questions it fixes. If Google will
+        // not nest it (a tab already three deep, say), it goes at the top level instead.
+        const parent = sourceTabId && listTabs(current).some((t) => t.id === sourceTabId) ? sourceTabId : null
+        const added = await docsBatchUpdate(fileId, [addTabRequest(title, parent)]).catch((e) => {
+          if (!parent || SCOPE_PROBLEM.test(e instanceof Error ? e.message : String(e))) throw e
+          return docsBatchUpdate(fileId, [addTabRequest(title)])
+        })
         const id: string | undefined = added.replies[0]?.addDocumentTab?.tabProperties?.tabId
         if (!id) throw new Error('Google added the tab but did not say which it was.')
         const { revisionId } = await docsBatchUpdate(fileId, fillTabRequests(id, lines, notes, when, kind))

@@ -63,6 +63,8 @@ export interface TabInfo {
   title: string
   /** Nesting depth, for tabs inside tabs. */
   depth: number
+  /** The tab this one is inside, if it is inside one. */
+  parentId?: string
 }
 
 /** Every tab in the document, in order, children after their parent. */
@@ -97,10 +99,11 @@ function isAppColor(r: number, g: number, b: number): boolean {
 
 export function listTabs(doc: DocsDocument): TabInfo[] {
   const out: TabInfo[] = []
-  const walk = (tabs: DocsTab[] | undefined, depth: number) => {
+  const walk = (tabs: DocsTab[] | undefined, depth: number, parentId?: string) => {
     for (const t of tabs ?? []) {
-      out.push({ id: t.tabProperties?.tabId ?? '', title: t.tabProperties?.title ?? 'Untitled tab', depth })
-      walk(t.childTabs, depth + 1)
+      const id = t.tabProperties?.tabId ?? ''
+      out.push({ id, title: t.tabProperties?.title ?? 'Untitled tab', depth, ...(parentId ? { parentId } : {}) })
+      walk(t.childTabs, depth + 1, id)
     }
   }
   walk(doc.tabs, 0)

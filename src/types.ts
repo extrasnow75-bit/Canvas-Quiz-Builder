@@ -54,10 +54,25 @@ export interface DriveFile {
   isFolder: boolean
 }
 
+/** A tab of the Doc, with what step 1 needs to list it. */
+export interface DocTab extends TabInfo {
+  /** One of the app's own tabs (Reformatted questions). */
+  app: boolean
+  /** For an app tab, the tab it was made from, when the app knows. */
+  original: string | null
+  quizzes: number
+  questions: number
+  problems: number
+}
+
 export interface DocQuiz {
   index: number
   /** The heading above the quiz, or null for a Doc that is one quiz with no heading. */
   title: string | null
+  /** The tab the quiz is in. */
+  tabId: string
+  /** The tab's name as the person knows it: for a Reformatted questions tab, the tab it was made from. */
+  tabLabel: string
   lines: DocLine[]
   result: ParseResult
   /** A trial run of the automatic fixes, nothing written: what step 3 can promise. */
@@ -68,7 +83,10 @@ export type ReadDocResult =
   | {
       ok: true
       title: string
-      tabs: TabInfo[]
+      tabs: DocTab[]
+      /** The ticked tabs, whose quizzes are below, in the Doc's order. */
+      tabIds: string[]
+      /** The tab step 3's fixes work on: one of the ticked tabs. */
       tabId: string | null
       /** The app's own tab it opened instead of the first one, because it is the newest fixed version. */
       openedNewest: string | null
@@ -181,6 +199,7 @@ declare global {
         createQuizzes(args: {
           fileId: string
           tabId: string | null
+          tabIds: string[]
           level: number | null
           picks: Array<{ index: number; title: string; engine: QuizEngine }>
           courses: CourseChoice[]
@@ -226,7 +245,7 @@ declare global {
         ): Promise<{ ok: true; fileId: string; name: string; mimeType: string } | { ok: false; message: string }>
       }
       quiz: {
-        readDoc(args: { fileId: string; tabId?: string; refresh?: boolean; level?: number | null }): Promise<ReadDocResult>
+        readDoc(args: { fileId: string; tabId?: string; tabIds?: string[]; refresh?: boolean; level?: number | null }): Promise<ReadDocResult>
         reformat(args: { fileId: string; tabId?: string; useAi?: boolean; replaceTab?: boolean; level?: number | null; defaultPoints?: number | null }): Promise<ReformatResult>
         proposeRevision(args: { fileId: string; tabId: string; instruction: string }): Promise<ProposeRevisionResult>
         applyRevision(args: { proposalId: string; replaceTab?: boolean }): Promise<

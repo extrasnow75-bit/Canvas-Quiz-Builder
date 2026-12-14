@@ -34,6 +34,8 @@ export interface Settings {
   canvasSite?: string
   /** The quiz engine chosen last time, so a developer who always uses one is not asked again. */
   lastEngine?: 'classic' | 'new'
+  /** The tabs ticked in step 1, per Doc, so reopening a Doc ticks the same ones. */
+  docTabs?: Record<string, string[]>
   recentDocs?: RecentEntry[]
   recentImages?: RecentEntry[]
 }

@@ -351,8 +351,12 @@ export function HelpCenter({ isOpen, onClose, appVersion }: Props) {
                   uses them too, and can be read as it is.
                 </p>
                 <p className="m-0 text-xs text-gray-600">
-                  Automatic numbering in Google Docs is fine: the app reads the numbers Docs shows. A Doc the app has already fixed opens on
-                  its newest fixed tab.
+                  Automatic numbering in Google Docs is fine: the app reads the numbers Docs shows.
+                </p>
+                <p className="m-0 text-xs text-gray-600">
+                  <b className="text-gray-900">A Doc with tabs.</b> Step 1 lists the tabs with ticks, and every tab with questions starts ticked,
+                  so quizzes on separate tabs upload together. A Reformatted questions tab is listed under the tab it was made from, and is
+                  ticked in its place; tick one or the other, never both, so no quiz is uploaded twice. Step 3 fixes one tab at a time.
                 </p>
               </Dropdown>
               <Dropdown title="Bold, italics and other text formatting">

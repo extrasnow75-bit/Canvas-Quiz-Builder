@@ -82,7 +82,7 @@ contextBridge.exposeInMainWorld('api', {
     resolveUrl: (url: string) => invoke('drive:resolveUrl', url),
   },
   quiz: {
-    readDoc: (args: { fileId: string; tabId?: string; refresh?: boolean; level?: number | null }) => invoke('quiz:readDoc', args),
+    readDoc: (args: { fileId: string; tabId?: string; tabIds?: string[]; refresh?: boolean; level?: number | null }) => invoke('quiz:readDoc', args),
     reformat: (args: { fileId: string; tabId?: string; useAi?: boolean; replaceTab?: boolean; level?: number | null; defaultPoints?: number | null }) => invoke('quiz:reformat', args),
     proposeRevision: (args: { fileId: string; tabId: string; instruction: string }) => invoke('quiz:proposeRevision', args),
     applyRevision: (args: { proposalId: string; replaceTab?: boolean }) => invoke('quiz:applyRevision', args),
