@@ -275,3 +275,95 @@ describe('the reviewers’ cases', () => {
     expect(out[4].marks).toBeUndefined()
   })
 })
+
+describe('bullets in the question text', () => {
+  const bullet = (text: string, level = 0): DocLine => ({ text, bold: false, bullet: true, listLevel: level, heading: false })
+  const newId = () => { let n = 0; return () => `id${++n}` }
+
+  it('sends bulleted lines as a list, nested as in the Doc, in both quiz types', () => {
+    const { questions, issues } = parseQuiz([
+      line('1) Which of these are true?'),
+      bullet('Water boils at 100°C'),
+      bullet('at sea level', 1),
+      bullet('Ice is ', 0),
+      line('Pick the best answer.'),
+      line('*a) Both'),
+      line('b) Neither'),
+    ])
+    expect(issues.filter((i) => i.severity === 'error')).toEqual([])
+    const q = questions[0]
+    expect(q.bullets).toEqual([0, 1, 2, 1])
+    expect(q.answers).toHaveLength(2)
+    const expected =
+      '<p>Which of these are true?</p><ul><li>Water boils at 100°C<ul><li>at sea level</li></ul></li><li>Ice is</li></ul><p>Pick the best answer.</p>'
+    expect((classicQuestionBody(q, 0) as Record<string, any>).question.question_text).toBe(expected)
+    expect((newQuizItemBody(q, 0, newId()).item as Record<string, any>).entry.item_body).toBe(expected)
+  })
+
+  it('keeps bold and italics inside a bullet', () => {
+    const { questions } = parseQuiz([line('1) Read:'), { ...line('a ', ['bold', B], ' point'), bullet: true, listLevel: 0 }, line('*a) Yes'), line('b) No')])
+    expect(richHtml(questions[0].text, questions[0].marks?.text, questions[0].bullets)).toBe('<p>Read:</p><ul><li>a <strong>bold</strong> point</li></ul>')
+  })
+
+  it('never goes more than one level deeper than the bullet before', () => {
+    expect(richHtml('x\ny', null, [3, 1])).toBe('<ul><li>x</li><li>y</li></ul>')
+  })
+
+  it('leaves a question with no bullets exactly as before', () => {
+    const { questions } = parseQuiz(['1) Plain?', '*a) Yes', 'b) No'])
+    expect(questions[0].bullets).toBeUndefined()
+  })
+
+  it('reads choices typed as a bulleted list as choices, not bullets', () => {
+    const { questions } = parseQuiz([line('1) Pick one'), bullet('*a) Yes'), bullet('b) No')])
+    expect(questions[0].answers.map((a) => a.text)).toEqual(['Yes', 'No'])
+    expect(questions[0].bullets).toBeUndefined()
+  })
+
+  it('reads the nesting level from the Docs API', () => {
+    const doc: DocsDocument = {
+      body: { content: [{ paragraph: { bullet: { listId: 'L', nestingLevel: 1 }, elements: [{ textRun: { content: 'inner\n' } }] } }] },
+      lists: { L: { listProperties: { nestingLevels: [{ glyphSymbol: '●' }, { glyphSymbol: '○' }] } } },
+    }
+    const [l] = docToLines(doc)
+    expect(l).toMatchObject({ text: 'inner', bullet: true, listLevel: 1 })
+  })
+
+  it('keeps an unchanged bullet a bullet in the Reformatted questions tab, but not a choice the app lettered', () => {
+    const out = carryMarks(
+      [line('1. Which are true?'), bullet('Water is wet'), bullet('inside', 1), bullet('Yes')],
+      [
+        { text: '1) Which are true?', changed: true, heading: false },
+        { text: 'Water is wet', changed: false, heading: false },
+        { text: 'inside', changed: false, heading: false },
+        { text: '*a) Yes', changed: true, heading: false },
+      ] as Array<{ text: string; changed: boolean; heading: boolean; bullet?: number }>,
+    )
+    expect(out.map((l) => l.bullet)).toEqual([undefined, 1, 2, undefined])
+  })
+
+  it('writes bullets last, bottom list first, with a tab per nesting level', () => {
+    const reqs = fillTabRequests(
+      't',
+      [
+        { text: '1) Q', changed: false, heading: false },
+        { text: 'one', changed: false, heading: false, bullet: 1 },
+        { text: 'two', changed: false, heading: false, bullet: 2 },
+        { text: 'Mid', changed: false, heading: false },
+        { text: 'three', changed: false, heading: false, bullet: 1 },
+      ],
+      { check: [], needsPerson: [] },
+      new Date(0),
+    ) as any[]
+    const inserted: string = reqs[0].insertText.text
+    expect(inserted).toContain('\n1) Q\none\n\ttwo\nMid\nthree')
+    const bullets = reqs.filter((r) => r.createParagraphBullets)
+    expect(bullets).toHaveLength(2)
+    expect(reqs.slice(-2)).toEqual(bullets)
+    const [last, first] = bullets.map((r) => r.createParagraphBullets.range)
+    expect(last.startIndex).toBeGreaterThan(first.endIndex)
+    // The first list covers "one" and "\ttwo", newlines included.
+    expect(first.endIndex - first.startIndex).toBe('one\n\ttwo\n'.length)
+    expect(inserted.slice(first.startIndex - 1, first.endIndex - 1)).toBe('one\n\ttwo\n')
+  })
+})

@@ -32,7 +32,11 @@ export function QuestionPreview({ q: shown, index, issues, engine }: { q: Questi
         )}
       </div>
 
-      <p className="text-[13.5px] text-gray-900 whitespace-pre-line m-0">{q.text ? <Rich text={q.text} marks={q.marks?.[MARK_KEYS.text]} /> : <i className="text-gray-600">No question text</i>}</p>
+      {q.text && q.bullets?.some((b) => b > 0) ? (
+        <QuestionText text={q.text} marks={q.marks?.[MARK_KEYS.text]} bullets={q.bullets} />
+      ) : (
+        <p className="text-[13.5px] text-gray-900 whitespace-pre-line m-0">{q.text ? <Rich text={q.text} marks={q.marks?.[MARK_KEYS.text]} /> : <i className="text-gray-600">No question text</i>}</p>
+      )}
 
       <QuestionBody q={q} />
       <Feedback q={q} />
@@ -64,11 +68,65 @@ export function QuestionPreview({ q: shown, index, issues, engine }: { q: Questi
 }
 
 function withoutNewQuizLosses(q: Question): Question {
+  // New Quizzes' fill in the blank is one plain line: no bullets either.
+  if (q.type === 'fill_in_blank' && q.bullets) q = { ...q, bullets: undefined }
   if (!q.marks || (q.type !== 'fill_in_blank' && q.type !== 'true_false')) return q
   const keep = Object.fromEntries(
     Object.entries(q.marks).filter(([k]) => !(q.type === 'fill_in_blank' ? k === MARK_KEYS.text : /^a\d+$/.test(k))),
   )
   return { ...q, marks: keep }
+}
+
+type Bullet = { node: ReactNode; children: Bullet[] }
+
+/**
+ * Question text with bulleted lines shown as lists, nested as in the Doc, the way richHtml builds
+ * them for Canvas: a bullet goes at most one level deeper than the one before it.
+ */
+function QuestionText({ text, marks, bullets }: { text: string; marks?: number[]; bullets: number[] }) {
+  const blocks: Array<{ p: ReactNode } | { list: Bullet[] }> = []
+  // The open lists, outermost first: stack[d] holds the items at depth d + 1.
+  let stack: Bullet[][] = []
+  let at = 0
+  text.split('\n').forEach((line, n) => {
+    const lineMarks = marks?.slice(at, at + line.length)
+    at += line.length + 1
+    if (!line.trim()) return
+    const node = <Rich text={line} marks={lineMarks} />
+    const level = Math.min(bullets[n] ?? 0, stack.length + 1)
+    if (level === 0) {
+      stack = []
+      blocks.push({ p: node })
+      return
+    }
+    if (stack.length === 0) {
+      const list: Bullet[] = []
+      blocks.push({ list })
+      stack = [list]
+    } else if (level > stack.length) {
+      const parent = stack[stack.length - 1]
+      const parentItem = parent[parent.length - 1]
+      stack.push(parentItem.children)
+    } else {
+      stack = stack.slice(0, level)
+    }
+    stack[stack.length - 1].push({ node, children: [] })
+  })
+  const renderList = (items: Bullet[], depth: number): ReactNode => (
+    <ul className={`m-0 pl-5 ${depth % 2 ? 'list-[circle]' : 'list-disc'}`}>
+      {items.map((b, i) => (
+        <li key={i}>
+          {b.node}
+          {b.children.length > 0 && renderList(b.children, depth + 1)}
+        </li>
+      ))}
+    </ul>
+  )
+  return (
+    <div className="text-[13.5px] text-gray-900 space-y-1">
+      {blocks.map((b, i) => ('p' in b ? <p key={i} className="m-0">{b.p}</p> : <div key={i}>{renderList(b.list, 0)}</div>))}
+    </div>
+  )
 }
 
 /** Text with the Doc's bold, italics, underline, superscript and subscript, as Canvas will show it. */

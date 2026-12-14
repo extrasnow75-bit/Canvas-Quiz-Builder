@@ -69,6 +69,8 @@ const FEEDBACK_THIS_RE = /^feedback\s+for\s+this\s+answer\s*:\s*(.*)$/i
 const FEEDBACK_QUESTION_RE = /^(general|correct\s+answer|incorrect\s+answer)\s+feedback\s*:\s*(.*)$/i
 /** "Quiz type: Survey" under the quiz title: no answer needs an asterisk, and it is created as a survey. */
 const QUIZ_TYPE_RE = /^quiz\s+type\s*:\s*(.*)$/i
+/** "Classic Quiz" or "New Quiz" under the title: the extractor's note of where a quiz came from. */
+const QUIZ_KIND_RE = /^(?:classic|new)\s+quiz$/i
 /** Notes Canvas Extractor Tools writes into a quiz: questions it could not bring across. */
 const EXTRACTOR_NOTES = [
   /^(?:\d+|at least \d+|some) questions? in the .+ new quiz (?:was|were) stored in item banks\b/i,
@@ -295,6 +297,9 @@ export function parseQuiz(input: Array<DocLine | string>): ParseResult {
     // "Quiz type: Survey": read above, before any question.
     if (QUIZ_TYPE_RE.test(text)) return
 
+    // "Classic Quiz" / "New Quiz": for the reader only, outside any question.
+    if (!draft && QUIZ_KIND_RE.test(text)) return
+
     // A note from Canvas Extractor Tools about questions it could not bring across: something to
     // do in Canvas, listed in step 3, never part of a question.
     if (EXTRACTOR_NOTES.some((re) => re.test(text))) {
@@ -322,7 +327,7 @@ export function parseQuiz(input: Array<DocLine | string>): ParseResult {
       }
     } else if (draft?.block === 'stimulus') {
       if (/^\[stimulus\]$/i.test(text)) finish()
-      else draft.q.text = joinText(draft.q.text, text)
+      else addStemLine(draft.q, text, raw)
       return
     } else if (draft?.block === 'hot_spot' && HOT_SPOT_AREA_RE.test(text)) {
       return // the area is drawn on the image in Canvas
@@ -528,7 +533,8 @@ function absorbLine(draft: Draft, text: string, raw: DocLine, i: number, report:
   switch (declared) {
     case 'text_only': {
       const m = text.match(TEXT_TO_DISPLAY_RE)
-      q.text = m ? joinText(q.text, m[1]) : joinText(q.text, text)
+      if (m) q.text = joinText(q.text, m[1])
+      else addStemLine(q, text, raw)
       return
     }
     case 'multiple_dropdowns': {
@@ -655,7 +661,7 @@ function absorbLine(draft: Draft, text: string, raw: DocLine, i: number, report:
   }
 
   if (draft.inStem) {
-    q.text = joinText(q.text, text)
+    addStemLine(q, text, raw)
     return
   }
 
@@ -669,6 +675,20 @@ function hasNumericValues(fields: Record<string, string>): boolean {
 
 function stripBullet(text: string): string {
   return text.replace(/^[•●○■\-–]\s*/, '').trim()
+}
+
+/**
+ * One more line of question text. A bulleted line in the Doc is remembered as a bullet, so Canvas
+ * shows it as a list. A soft line break inside a bullet is a new line, not a new bullet.
+ */
+function addStemLine(q: Question, text: string, raw: DocLine): void {
+  const at = q.text ? q.text.split('\n').length : 0
+  q.text = joinText(q.text, text)
+  if (!raw.bullet) return
+  const bullets = q.bullets ?? []
+  while (bullets.length < at) bullets.push(0)
+  bullets[at] = Math.min(raw.listLevel ?? 0, 7) + 1
+  q.bullets = bullets
 }
 
 function joinText(a: string, b: string): string {
@@ -1045,10 +1065,10 @@ export function engineIssues(questions: Question[], engine: QuizEngine, survey?:
     }
     // New Quizzes builds a fill in the blank question from plain text around its blanks, and
     // writes True and False itself.
-    if (engine === 'new' && q.type === 'fill_in_blank' && q.marks?.text) {
+    if (engine === 'new' && q.type === 'fill_in_blank' && (q.marks?.text || q.bullets)) {
       out.push({
         severity: 'warning',
-        message: 'New Quizzes keeps no bold, italics or other formatting in a fill in the blank question, so its text is sent plain. Add any formatting in Canvas after uploading.',
+        message: 'New Quizzes keeps no bold, italics, bullets or other formatting in a fill in the blank question, so its text is sent plain. Add any formatting in Canvas after uploading.',
         line: q.line,
         question: index,
         canvasTodo: true,

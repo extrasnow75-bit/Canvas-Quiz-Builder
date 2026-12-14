@@ -183,6 +183,10 @@ jobs:
         # Quoted heredoc so the markdown's backticks are not run as command substitution; the
         # version is substituted afterwards.
         #
+        # The videos are clickable pictures, not embedded players: GitHub release pages strip
+        # iframes. The pictures are in docs/ on main, so they have to be there when this runs.
+        # The walkthrough picture is a placeholder, not a link, until that video exists.
+        #
         # The install steps deliberately describe the warning the reader will see on screen
         # ("Windows protected your PC") rather than its cause. The audience is course staff, so
         # "unsigned build" and "SmartScreen" name nothing they can match to their display.
@@ -207,6 +211,12 @@ jobs:
           links beside them — GitHub adds those to every release automatically. They are not
           the app.
 
+          ## Watch the walkthrough
+
+          ![A walkthrough video of Canvas Quiz Creator is coming soon.](https://raw.githubusercontent.com/__REPO__/main/docs/video-thumbnail-walkthrough-soon.png)
+
+          A video that walks through the app is coming soon.
+
           NOTES
           cat RELEASE_NOTES.md >> notes.md
           cat >> notes.md <<'NOTES'
@@ -221,6 +231,11 @@ jobs:
           wrong with it. You will see it again each time you install a new version.
 
           ## Installing on a Mac
+
+          [![A short video that shows how to install Canvas Quiz Creator on a Mac. Click the picture to watch it.](https://raw.githubusercontent.com/__REPO__/main/docs/video-thumbnail-mac-install.png)](https://boisestate.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=94d8cad5-1963-44fb-a66d-b507015e0d6e)
+
+          - Click the picture to watch the video. It opens on Panopto in your web browser, and you
+            do not need to sign in.
 
           Open the `.dmg` file and drag **Canvas Quiz Creator** into the Applications folder
           shown beside it.

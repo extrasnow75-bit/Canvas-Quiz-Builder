@@ -33,13 +33,13 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-/** Question text to HTML: one paragraph per line, everything escaped, with the Doc's formatting if given. */
-export function toHtml(text: string, marks?: number[] | null): string {
-  return richHtml(text, marks)
+/** Question text to HTML: one paragraph per line, everything escaped, with the Doc's formatting and bullets if given. */
+export function toHtml(text: string, marks?: number[] | null, bullets?: number[] | null): string {
+  return richHtml(text, marks, bullets)
 }
 
 /** One piece of a question as HTML, with its formatting from the Doc (richText.ts). */
-const html = (q: Question, key: string, text: string) => toHtml(text, marksOf(q, key))
+const html = (q: Question, key: string, text: string) => toHtml(text, marksOf(q, key), key === MARK_KEYS.text ? q.bullets : null)
 
 /** A Classic Quizzes choice with formatting: Canvas shows answer_html in place of answer_text. */
 function classicAnswerHtml(q: Question, i: number, text: string): Record<string, string> {

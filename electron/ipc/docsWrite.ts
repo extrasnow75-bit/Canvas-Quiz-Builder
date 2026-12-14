@@ -157,6 +157,8 @@ interface Paragraph {
   bold?: boolean
   /** The Doc's own formatting, one number per character (richText.ts). */
   marks?: number[]
+  /** A bulleted paragraph: 1 for a bullet, 2 for one inside it, … */
+  bullet?: number
 }
 
 /** A heading is written back at its own level, so quiz titles stay quiz titles. */
@@ -248,6 +250,7 @@ function paragraphs(lines: FixedLine[], notes: HeaderNotes, when: Date, kind: Ta
     style: styleFor(l),
     highlight: l.changed && l.text.trim() !== '',
     ...(l.marks ? { marks: l.marks } : {}),
+    ...(l.bullet && !l.heading ? { bullet: l.bullet } : {}),
   }))
   return [...header, ...body, ...footer]
 }
@@ -266,13 +269,16 @@ export function fillTabRequests(
   const paras = paragraphs(lines, notes, when, kind)
   // Text is never allowed to carry its own newlines into a paragraph: one line, one paragraph.
   const texts = paras.map((p) => p.text.replace(/[\r\n\v]+/g, ' '))
+  // A nested bullet goes in with a tab per level: Docs turns the tabs into its nesting, and
+  // removes them, when the bullets are made at the end.
+  const leads = paras.map((p) => (p.bullet ? '\t'.repeat(p.bullet - 1) : ''))
   const location = (index: number) => (tabId ? { index, tabId } : { index })
   const range = (start: number, end: number) => (tabId ? { startIndex: start, endIndex: end, tabId } : { startIndex: start, endIndex: end })
 
-  const requests: object[] = [{ insertText: { location: location(1), text: texts.join('\n') } }]
+  const requests: object[] = [{ insertText: { location: location(1), text: texts.map((t, i) => leads[i] + t).join('\n') } }]
 
   // Reset everything inserted to plain text first: the insert inherits whatever style index 1 had.
-  const total = texts.reduce((n, t) => n + t.length + 1, 0) - 1
+  const total = texts.reduce((n, t, i) => n + leads[i].length + t.length + 1, 0) - 1
   if (total > 0) {
     requests.push({
       updateTextStyle: { range: range(1, 1 + total), textStyle: { bold: false, italic: false, underline: false, baselineOffset: 'NONE' }, fields: 'bold,italic,underline,baselineOffset,backgroundColor' },
@@ -280,14 +286,22 @@ export function fillTabRequests(
   }
 
   let at = 1
+  // Runs of bulleted paragraphs, each made into one list at the end.
+  const lists: Array<{ from: number; to: number }> = []
   texts.forEach((text, i) => {
-    const start = at
-    const end = at + text.length
+    const paraStart = at
+    const start = at + leads[i].length
+    const end = start + text.length
     const p = paras[i]
     // A paragraph's range includes its newline; the last one ends at the tab's own final newline.
     requests.push({
-      updateParagraphStyle: { range: range(start, end + 1), paragraphStyle: { namedStyleType: p.style }, fields: 'namedStyleType' },
+      updateParagraphStyle: { range: range(paraStart, end + 1), paragraphStyle: { namedStyleType: p.style }, fields: 'namedStyleType' },
     })
+    if (p.bullet) {
+      const last = lists[lists.length - 1]
+      if (last && last.to === paraStart) last.to = end + 1
+      else lists.push({ from: paraStart, to: end + 1 })
+    }
     if (p.bold && end > start) {
       requests.push({ updateTextStyle: { range: range(start, end), textStyle: { bold: true }, fields: 'bold' } })
     }
@@ -314,6 +328,10 @@ export function fillTabRequests(
     }
     at = end + 1
   })
+  // Last, and from the bottom up: making bullets removes the nesting tabs, which moves everything after them.
+  for (const l of [...lists].reverse()) {
+    requests.push({ createParagraphBullets: { range: range(l.from, l.to), bulletPreset: 'BULLET_DISC_CIRCLE_SQUARE' } })
+  }
   return requests
 }
 

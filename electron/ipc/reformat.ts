@@ -30,6 +30,8 @@ export interface FixedLine {
   headingLevel?: number
   /** Bold, italics and the rest from the original line, one number per character (richText.ts `carryMarks`). */
   marks?: number[]
+  /** A bulleted line in the original, unchanged: 1 for a bullet, 2 for one inside it, … (richText.ts `carryMarks`). */
+  bullet?: number
 }
 
 export type ChangeKind =

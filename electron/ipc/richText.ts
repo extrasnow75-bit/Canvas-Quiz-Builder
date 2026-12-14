@@ -208,19 +208,47 @@ export function inlineHtml(text: string, marks?: Marks | null): string {
   return html
 }
 
-/** Text as Canvas's HTML: a paragraph per line, with the line's formatting. */
-export function richHtml(text: string, marks?: Marks | null): string {
+/**
+ * Text as Canvas's HTML: a paragraph per line, with the line's formatting. Lines marked in `bullets`
+ * (1 = a bullet, 2 = a bullet inside that, …) become a bulleted list, nested as in the Doc.
+ */
+export function richHtml(text: string, marks?: Marks | null, bullets?: number[] | null): string {
   const lines = text.split('\n')
   let at = 0
   const out: string[] = []
-  for (const line of lines) {
+  // How many lists are open, and so how deep the current bullet is.
+  let depth = 0
+  const closeLists = () => {
+    if (depth === 0) return
+    out.push('</li>')
+    for (; depth > 1; depth--) out.push('</ul></li>')
+    out.push('</ul>')
+    depth = 0
+  }
+  lines.forEach((line, n) => {
     const lineMarks = marks ? marks.slice(at, at + line.length) : null
     at += line.length + 1
     const lead = line.length - line.trimStart().length
     const trimmed = line.trim()
-    if (!trimmed) continue
-    out.push(`<p>${inlineHtml(trimmed, lineMarks ? lineMarks.slice(lead, lead + trimmed.length) : null)}</p>`)
-  }
+    if (!trimmed) return
+    const body = inlineHtml(trimmed, lineMarks ? lineMarks.slice(lead, lead + trimmed.length) : null)
+    // A bullet can go only one level deeper than the one before it, as in a Doc.
+    const level = Math.min(bullets?.[n] ?? 0, depth + 1)
+    if (level === 0) {
+      closeLists()
+      out.push(`<p>${body}</p>`)
+      return
+    }
+    if (level > depth) {
+      out.push('<ul>')
+      depth = level
+    } else {
+      out.push('</li>')
+      for (; depth > level; depth--) out.push('</ul></li>')
+    }
+    out.push(`<li>${body}`)
+  })
+  closeLists()
   return out.join('')
 }
 
@@ -420,9 +448,14 @@ const PLAIN_PLACES: Partial<Record<Question['type'], string>> = {
  * text the app changed beyond that is written plain. Where the app turned a bold or underlined
  * choice into "*b)", the bold or underline is not carried: it would give the answer away again.
  */
-export function carryMarks<L extends { text: string; heading?: boolean; marks?: Marks }>(source: DocLine[], fixed: L[]): L[] {
-  if (!source.some((l) => hasMarks(l.marks))) return fixed
-  const src = source.map((l) => ({ ...cleanMarked(l.text, l.marks), any: hasMarks(l.marks), starred: /^\s*\*/.test(l.text) }))
+export function carryMarks<L extends { text: string; heading?: boolean; marks?: Marks; bullet?: number }>(source: DocLine[], fixed: L[]): L[] {
+  if (!source.some((l) => hasMarks(l.marks) || l.bullet)) return fixed
+  const src = source.map((l) => ({
+    ...cleanMarked(l.text, l.marks),
+    any: hasMarks(l.marks),
+    starred: /^\s*\*/.test(l.text),
+    bullet: l.bullet ? Math.min(l.listLevel ?? 0, 7) + 1 : 0,
+  }))
   let cursor = 0
   // Only the start may differ, by no more than a number, a letter and an asterisk, on either side.
   const matches = (i: number, text: string): number => {
@@ -450,6 +483,9 @@ export function carryMarks<L extends { text: string; heading?: boolean; marks?: 
     if (at < 0) return line
     if (at >= cursor) cursor = at + 1
     const s = src[at]
+    // A bullet stays a bullet only on a line the app left as it was: a choice it gave a letter to,
+    // say, was a bullet only because the choices were typed as a list.
+    if (s.bullet && !line.heading && s.text === text.trim()) line = { ...line, bullet: s.bullet }
     if (!s.any) return line
     let marks: Marks = [...new Array(text.length - tail).fill(0), ...s.marks.slice(s.text.length - tail)]
     if (/^\s*\*/.test(text) && !s.starred) {

@@ -110,6 +110,11 @@ export interface Question {
    * feedback), "fb.general", "fb.correct", "fb.incorrect". Absent when nothing is formatted.
    */
   marks?: Record<string, number[]>
+  /**
+   * Bulleted lines in the question text: one number per line of `text`, 0 for an ordinary line and
+   * 1, 2, … for a bullet at that depth. Absent when the question has no bullets.
+   */
+  bullets?: number[]
 }
 
 export type IssueSeverity = 'error' | 'warning'
@@ -150,6 +155,8 @@ export interface DocLine {
   underlined?: boolean
   /** The line was a bulleted (not numbered) list item in the document. */
   bullet: boolean
+  /** How deep a bulleted line is nested: 0 for the outer level. Only on bulleted lines. */
+  listLevel?: number
   /** The paragraph is a heading (Title, Heading 1–6): a section title, never quiz content. */
   heading: boolean
   /** 1–6 for Heading 1–6, 0 for Title and Subtitle. Absent for ordinary text. */

@@ -139,7 +139,9 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   /** Option B is extracting: Option A holds back, so a Doc chosen there cannot cut it short. */
   const [extracting, setExtracting] = useState(false)
   const [link, setLink] = useState('')
-  const [lastEngine, setLastEngine] = useState<QuizEngine>('new')
+  // Classic until the person has built a quiz: most eCampus courses still use Classic, and a quiz
+  // built as the wrong type is easy to miss. After that, the type they used last.
+  const [lastEngine, setLastEngine] = useState<QuizEngine>('classic')
 
   const [reformatBusy, setReformatBusy] = useState<'rules' | 'gemini' | null>(null)
   const [reformatError, setReformatError] = useState<string | null>(null)
@@ -600,8 +602,14 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   const fixOff = busy || !ready || pointsInvalid || (!totals.anyChange && totals.problems === 0 && !(totals.missingPoints > 0 && pointsValue !== null))
   const setPlan = (i: number, patch: Partial<Plan>) => setPlans((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)))
   const launchEngines = [...new Set(chosen.map((q) => plans[quizzes.indexOf(q)]?.engine))]
-  // The counts are in the Ready to upload card just above.
-  const launchLabel = 'Upload to Canvas'
+  // The counts are in the Ready to upload card just above. The quiz type is named on the button
+  // itself, so it is in view at the moment of uploading, not only back in step 2.
+  const launchLabel =
+    launchEngines.length === 0
+      ? 'Upload to Canvas'
+      : launchEngines.length === 1
+        ? `Upload to Canvas as ${ENGINE_NAME[launchEngines[0] ?? 'classic']}`
+        : 'Upload to Canvas as Classic and New Quizzes'
 
   return (
     <div className="space-y-3.5">
@@ -870,8 +878,8 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
                 </tbody>
               </table>
             </div>
-            {showQuiz !== null && quizzes[showQuiz]?.result.questions.some((qq) => qq.marks) && (
-              <p className="mt-3 mb-0 text-xs text-gray-600">Bold, italics, underline, superscript and subscript from the Doc go to Canvas, as shown here.</p>
+            {showQuiz !== null && quizzes[showQuiz]?.result.questions.some((qq) => qq.marks || qq.bullets) && (
+              <p className="mt-3 mb-0 text-xs text-gray-600">Bold, italics, underline, superscript, subscript and bullets from the Doc go to Canvas, as shown here.</p>
             )}
             {showQuiz !== null && quizzes[showQuiz] && (
               <ol id={`${id}-qs`} className="mt-3 space-y-2 p-0 m-0 max-h-[480px] overflow-y-auto pr-1" tabIndex={0} aria-label={`Questions in ${plans[showQuiz]?.title}`}>

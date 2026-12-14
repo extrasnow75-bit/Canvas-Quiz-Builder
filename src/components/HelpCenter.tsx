@@ -362,8 +362,14 @@ export function HelpCenter({ isOpen, onClose, appVersion }: Props) {
                   feedback. Step 2 shows them as Canvas will get them. Colour, font and size are not sent.
                 </p>
                 <p className="m-0">
+                  <b className="text-gray-900">Bulleted lists</b> in the question text go to Canvas as lists, nested as in the Doc. Put
+                  them after the question line and before the first choice. Answer choices still need their letters, a) b) c), even if
+                  you type them as a list. Numbered lists inside a question aren’t supported: a line starting “1.” or “2)” starts a new
+                  question, so use bullets instead.
+                </p>
+                <p className="m-0">
                   Canvas can’t format matching pairs, dropdown choices or categories, so those go as plain text, with a note in step
-                  3. New Quizzes also sends the text of a fill in the blank question, and the True and False choices, plain.
+                  3. New Quizzes also sends the text of a fill in the blank question (bullets included), and the True and False choices, plain.
                 </p>
                 <p className="m-0">
                   Some formatting is left out on purpose, with a note in step 3. A correct answer that is entirely bold or underlined

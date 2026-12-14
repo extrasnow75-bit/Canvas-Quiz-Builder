@@ -33,7 +33,7 @@ been tested against a real Canvas course.
 
 Bold, italics, underline, superscript and subscript in the Doc go to Canvas in question text,
 choices (multiple choice, multiple answer, ordering) and feedback, and the Reformatted questions tab
-keeps them. A correct answer that is entirely bold or underlined, and a style that covers almost
+keeps them. Bulleted lists in the question text go as lists, nested as in the Doc. A correct answer that is entirely bold or underlined, and a style that covers almost
 every question, are left out with a note; places where Canvas keeps no formatting are noted in step 3.
 
 ## Fixing badly formatted questions

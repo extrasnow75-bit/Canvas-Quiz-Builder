@@ -16,16 +16,20 @@
 - **Two options in step 1.** Step 1 is now "Choose the quiz questions". Option A is the Google Doc, as before. Option B extracts quizzes from a Canvas course. Both start closed; opening one closes the other, and the option you used last opens next time.
 - **Extract quizzes from a Canvas course.** Search for a course, and Option B lists its quizzes, Classic and New, grouped by module, with whether each is a survey or graded survey. Tick up to 200 and choose Extract: the app extracts their questions into a new Google Doc in your My Drive, in the template layout, then reads that Doc in step 1. Nothing in Canvas changes. This is the quiz extraction from Canvas Extractor Tools, built in.
 - **Second copies.** Step 4 marks the course the quizzes came from, and warns if it is ticked: uploading there makes second copies.
+- **Classic Quiz or New Quiz.** The Doc says under each quiz title which kind of quiz it came from, in red bold. It is a note for you: the quiz type you upload as is still chosen in step 2.
 - **Item banks.** Questions drawn from an item bank or question group can't all be extracted. The app says how many quizzes are affected, and the Doc marks them in red.
 
 **Bold, italics and other formatting reach Canvas**
 
 - **Formatting kept.** Bold, italics, underline, superscript and subscript in the Doc go to Canvas in the question, the choices of multiple choice, multiple answer and ordering questions, and the feedback, in both Classic and New Quizzes. Step 2 shows them as Canvas will get them, and the Reformatted questions tab keeps them.
+- **Bulleted lists in a question.** Bullets in the question text, after the question line and before the first choice, go to Canvas as a list, nested as in the Doc. Answer choices still need their letters.
 - **Formatting that would give away the answer is left out.** A correct answer that is entirely bold or underlined is how the answer was marked, so Canvas gets it without that formatting. When every choice is bold, or most questions are entirely bold, italic or underlined, that is the Doc's style, and is left out too. Step 3 has one note for each.
 - **Where Canvas keeps none.** Matching pairs, dropdown choices and categories go as plain text, with a note in step 3. New Quizzes also sends the text of a fill in the blank question, and the True and False choices, plain.
 - **Questions that point at formatting.** Step 3 notes a question such as "What does the underlined word mean?": screen readers may not announce the underline.
 
 **A person confirms before anything reaches Canvas**
+
+- **Classic Quizzes first.** The first time you use the app, quizzes start as Classic Quizzes. After that, the app starts with the type you used last. The Upload to Canvas button names the type ("Upload to Canvas as Classic Quizzes").
 
 - **"Confirm your review" before Upload to Canvas.** Upload to Canvas stays off until you tick "I checked every question, answer and point value against the original." It unticks itself, and says so, if the questions, the quizzes chosen or their quiz types change afterwards; a retry of failed courses keeps the tick. Pressing Upload to Canvas while the box is the only thing missing takes you to the box. This replaces the per-quiz sign-off in step 3, and step 3 shows "Review before upload" until the box is ticked.
 - **A list of changed questions.** The top of the Reformatted questions tab lists, quiz by quiz, the questions with highlighted changes, so they can be found without seeing the colours.

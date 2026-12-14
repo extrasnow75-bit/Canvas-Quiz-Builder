@@ -259,6 +259,7 @@ function linesFromBody(content: StructuralElement[] | undefined, lists: Document
         highlighted: piece.markChars > 0 && piece.markChars >= piece.chars - 3,
         underlined: piece.underChars > 0 && piece.underChars >= piece.chars - 3,
         bullet: bullet && idx === 0,
+        ...(bullet && idx === 0 ? { listLevel: p.bullet?.nestingLevel ?? 0 } : {}),
         heading,
         ...(headingLevel !== undefined ? { headingLevel } : {}),
       })

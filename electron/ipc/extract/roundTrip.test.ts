@@ -11,6 +11,7 @@ vi.mock('electron', () => ({ app: { getPath: () => '' }, safeStorage: {}, shell:
 import type { CanvasQuestion } from './quizExport'
 const { formatQuestion, surveyLine } = await import('./quizExport')
 const { formatNewQuizQuestion } = await import('./newQuizFormat')
+const { kindLine } = await import('./quizText')
 const { extractionStampText, htmlDocument } = await import('./html')
 
 const decode = (s: string) =>
@@ -85,11 +86,12 @@ const classic: CanvasQuestion[] = [
 ]
 
 /** One extracted document, in the order and layout buildQuizzesHtml writes. */
-function document(quizzes: Array<{ title: string; module?: string; survey?: string; body: string[] }>): string {
+function document(quizzes: Array<{ title: string; module?: string; survey?: string; kind?: 'classic' | 'new'; body: string[] }>): string {
   const parts = ['<h1>BIOL 101 Quiz Questions</h1>', '<p>https://school.instructure.com/courses/1</p>', `<p>${extractionStampText()}</p>`]
   for (const quiz of quizzes) {
     parts.push(`<h2>${quiz.title}</h2>`)
     if (quiz.module) parts.push(`<h3>${quiz.module}</h3>`)
+    parts.push(kindLine(quiz.kind ?? 'classic'))
     const survey = surveyLine(quiz.survey)
     if (survey) parts.push(`<p>${survey}</p>`)
     parts.push(...quiz.body, '<p>&nbsp;</p>')
@@ -103,6 +105,17 @@ function classicBody(questions: CanvasQuestion[], survey = false): string[] {
 }
 
 describe('an extracted document read back in step 2', () => {
+  it('writes "Classic Quiz" or "New Quiz" in red bold 11-point Arial, and step 2 skips it', () => {
+    expect(kindLine('new')).toContain('>New Quiz<')
+    expect(kindLine('classic')).toMatch(/font-weight:bold;color:#ff0000;font-size:11pt/)
+    expect(kindLine('classic')).toContain('font-family:Arial')
+    const parsed = parseQuiz(['Quiz 1', 'New Quiz', 'Points: 1', '1) Pick one', '*a) Yes', 'b) No'].map((text, i) => ({ text, bold: false, bullet: false, heading: i === 0 })))
+    expect(parsed.issues).toEqual([])
+    expect(parsed.questions).toHaveLength(1)
+    expect(parsed.questions[0].text).toBe('Pick one')
+  })
+
+
   it('splits into one quiz per Heading 2, whether or not the quiz has a module heading', () => {
     const html = document([
       { title: 'Quiz 1', module: 'Module 1', body: classicBody(classic.slice(0, 2)) },
@@ -150,7 +163,7 @@ describe('an extracted document read back in step 2', () => {
       ...formatNewQuizQuestion({ id: i + 1, position: i + 1, points_possible: 1, entry_type: 'Item', entry } as never, i + 1),
       '<p>&nbsp;</p>',
     ])
-    const html = document([{ title: 'New Quiz', body }])
+    const html = document([{ title: 'New Quiz', kind: 'new', body }])
     const [section] = quizSections(splitDocument(toDocLines(html)))
     const parsed = parseQuiz(section.lines)
     expect(parsed.issues.filter((i) => i.severity === 'error')).toEqual([])
