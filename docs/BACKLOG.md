@@ -48,5 +48,34 @@ the link. Downloading a .docx does the same job without that risk.
 - A picture, not a player, because GitHub release pages remove embedded videos. Same layout as
   the Rubric Creator's release page: `docs/` holds the picture, the notes link to it on `main`,
   and a line underneath says it opens on Panopto without signing in.
+- A "Watch the walkthrough" section too, with a placeholder picture ("Walkthrough video coming
+  soon") that isn't a link yet. Swap in the real picture and link when the video exists.
+- Show both pictures to the user before they go in.
 
 **When:** the next public release.
+
+## 4. Start new quizzes as Classic
+
+**Why (colleague):** "I forgot to select Classic and my quiz deployed as a New Quiz." The app
+starts on New Quizzes the first time it is used.
+
+**What changes:**
+- First-time default becomes **Classic**. The app still remembers the last type used after that.
+- The confirm-your-review line and the Upload button name the type, e.g. "Create 2 Classic
+  quizzes", so the choice is in view at the moment of uploading.
+
+**When:** the next test build.
+
+## 5. Bulleted and numbered lists inside a question
+
+**Why (colleague):** keep bullets, not just bold and italics. (Bold, italics, underline,
+superscript and subscript are already in the test build.)
+
+**What changes:**
+- A list inside the question text becomes a real list in Canvas, in both quiz types.
+- The hard part: answer choices are often typed as a list too, so the app has to tell a list in
+  the question from the choices. Lists right after the question line and before the first
+  `a)` choice would count as part of the question.
+- Step 2 preview shows the list; tests for lists that are and aren't choices.
+
+**When:** after the formatting test results.
