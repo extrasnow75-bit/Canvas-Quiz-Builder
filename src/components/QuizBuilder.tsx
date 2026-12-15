@@ -12,7 +12,7 @@ import { RevisionPanel } from './RevisionPanel'
 import { TabPicker, familyKey } from './TabPicker'
 import { InlineDrivePicker } from './InlineDrivePicker'
 import { ExtractPanel } from './ExtractPanel'
-import { OptionHeader, lastOption, rememberOption } from './OptionHeader'
+import { OptionHeader } from './OptionHeader'
 import { RunView, runKey, type RunQuiz } from './RunView'
 import { CheckFixIcon, DocIcon, ENGINE_TILE, IconTile, Rocket, STEP_TILE } from './Icons'
 
@@ -155,8 +155,8 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
   const [docBusy, setDocBusy] = useState(false)
   const [docError, setDocError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  /** Step 1's open option: one at a time, starting on the one used last (none the first time). */
-  const [option, setOption] = useState<'a' | 'b' | null>(() => lastOption())
+  /** Step 1's open option: one at a time, and both closed each time the app starts. */
+  const [option, setOption] = useState<'a' | 'b' | null>(null)
   const toggleOption = (o: 'a' | 'b') => setOption((cur) => (cur === o ? null : o))
   /** The Doc step 1's Option B just made, while it is the Doc open; its course is marked in step 4. */
   const [extracted, setExtracted] = useState<{ fileId: string; name: string; webViewLink: string; message: string; courseId: string; courseName: string } | null>(null)
@@ -327,7 +327,6 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
     if (res.mimeType !== GOOGLE_DOC_MIME)
       return setDocError('That link is not to a Google Doc. The questions need to be in a Google Doc: open the file in Google Drive, choose File → Save as Google Docs, then paste the new link.')
     setLink('')
-    rememberOption('a')
     await read(res.fileId, res.name)
   }
 
@@ -751,7 +750,7 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
                 )}
                 {option === 'a' && (
                 <>
-                <InlineDrivePicker busy={docBusy || extracting} onPick={(f) => { rememberOption('a'); void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus()) }} />
+                <InlineDrivePicker busy={docBusy || extracting} onPick={(f) => { void read(f.fileId, f.name).then(() => document.getElementById(`${id}-s1`)?.focus()) }} />
                 <div className="flex items-center gap-3 my-3 text-xs text-gray-600" aria-hidden="true">
                   <span className="flex-1 border-t border-gray-200" /> or paste a link <span className="flex-1 border-t border-gray-200" />
                 </div>
@@ -783,7 +782,6 @@ export function QuizBuilder({ ready, onRunBusy, hasGemini, site, onSiteChange, o
               onToggle={() => toggleOption('b')}
               onBusy={setExtracting}
               onExtracted={(made) => {
-                rememberOption('b')
                 setExtracted(made)
                 void read(made.fileId, made.name).then((loaded) =>
                   setTimeout(() => document.getElementById(loaded ? `${id}-made` : `${id}-s1`)?.focus(), 0),

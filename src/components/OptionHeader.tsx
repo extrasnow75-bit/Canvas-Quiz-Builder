@@ -42,23 +42,3 @@ export function OptionHeader(props: {
     </div>
   )
 }
-
-const KEY = 'quizCreator.step1Option'
-
-/** The option last used to get questions, so step 1 opens on it next time. Null the first time. */
-export function lastOption(): 'a' | 'b' | null {
-  try {
-    const v = localStorage.getItem(KEY)
-    return v === 'a' || v === 'b' ? v : null
-  } catch {
-    return null
-  }
-}
-
-export function rememberOption(option: 'a' | 'b'): void {
-  try {
-    localStorage.setItem(KEY, option)
-  } catch {
-    // Only a convenience: step 1 just starts closed.
-  }
-}
