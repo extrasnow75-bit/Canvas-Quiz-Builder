@@ -117,7 +117,7 @@ export function feedbackLine(label: string, text: string): string {
 
 /**
  * "Classic Quiz" or "New Quiz" under a quiz's title: which kind of Canvas quiz it came from. Red
- * bold 11-point Arial, as the template's labels are. For the reader only: the Quiz Creator skips it.
+ * bold 11-point Arial, as the template's labels are. For the reader only: Canvas Quiz Builder skips it.
  */
 export function kindLine(kind: 'classic' | 'new'): string {
   return markupLine(kind === 'new' ? 'New Quiz' : 'Classic Quiz')

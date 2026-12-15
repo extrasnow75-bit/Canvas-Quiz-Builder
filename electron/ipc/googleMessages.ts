@@ -60,7 +60,7 @@ export const MSG_SIGN_IN_TIMEOUT =
 
 export const MSG_NO_REFRESH_TOKEN =
   'Google signed you in but did not give the app lasting access. In your Google Account, open Security, ' +
-  'then Third-party apps and services, remove Canvas Quiz Creator, and then sign in here again.'
+  'then Third-party apps and services, remove Canvas Quiz Builder, and then sign in here again.'
 
 /** The person unticked a box on Google's consent screen: the sign-in is not kept. */
 export const MSG_SCOPES_NOT_GRANTED =

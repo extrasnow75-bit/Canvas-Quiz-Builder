@@ -207,7 +207,7 @@ export function HelpCenter({ isOpen, onClose, appVersion }: Props) {
                 <ul className="list-disc pl-5 space-y-1.5 m-0">
                   <li>
                     <b className="text-gray-900">Google shows a warning the first time you sign in.</b> Choose <b>Advanced</b>, then{' '}
-                    <b>Go to Canvas Quiz Creator</b>. The app has not been through Google’s public review, which internal use does not need.
+                    <b>Go to Canvas Quiz Builder</b>. The app has not been through Google’s public review, which internal use does not need.
                   </li>
                   <li>
                     <b className="text-gray-900">On the Google screen that asks what to allow, tick every box.</b> The app needs to read your
@@ -298,7 +298,7 @@ export function HelpCenter({ isOpen, onClose, appVersion }: Props) {
           <section aria-labelledby="help-resources">
             <h3 id="help-resources" className={SECTION_H}>Resources &amp; training</h3>
             <div className="space-y-2.5">
-              <LinkCard href={KB_ARTICLE_URL} title="Canvas Quiz Creator — KB Article" detail={KB_ARTICLE_NOTE} />
+              <LinkCard href={KB_ARTICLE_URL} title="Canvas Quiz Builder — KB Article" detail={KB_ARTICLE_NOTE} />
               <LinkCard
                 href={REFERENCE_FOLDER_URL}
                 title="Quiz reference documents (Google Drive folder)"

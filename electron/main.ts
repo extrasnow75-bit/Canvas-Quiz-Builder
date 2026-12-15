@@ -1,3 +1,5 @@
+// First, before anything reads the settings folder: keep using the folder from the old app name.
+import './legacyUserData'
 import { app, BrowserWindow, ipcMain, dialog, shell, clipboard } from 'electron'
 import { join } from 'path'
 import { randomUUID } from 'crypto'

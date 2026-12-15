@@ -1,4 +1,4 @@
-# Canvas Quiz Creator
+# Canvas Quiz Builder
 
 A desktop app for Windows and macOS that reads quiz questions from a Google Doc written in the
 Boise State eCampus quiz template format and creates the quiz in one or more Canvas courses, as
@@ -133,7 +133,7 @@ In the Google Cloud Console project used for the eCampus desktop apps:
    paid security assessment to publish). What users will notice:
    - Google asks them to sign in again about once a week.
    - The first sign-in shows Google's "unverified app" warning: they choose **Advanced**, then
-     **Go to Canvas Quiz Creator**.
+     **Go to Canvas Quiz Builder**.
 
    See the comments in `googleConfig.ts` for the reasons and the alternative.
 

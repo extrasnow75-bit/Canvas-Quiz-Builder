@@ -1,4 +1,4 @@
-# Canvas Quiz Creator
+# Canvas Quiz Builder
 
 **Draft KB Article**
 
@@ -6,13 +6,13 @@
 
 The purpose of this tool is to save the course developer the work of building quizzes in Canvas one question at a time, and of reformatting a faculty member's questions by hand into the eCampus quiz template first.
 
-Canvas Quiz Creator does three things:
+Canvas Quiz Builder does three things:
 
 * **Reads quiz questions from a Google Doc.** One Doc can hold several quizzes; each heading above a set of questions becomes a quiz.
 * **Tidies poorly formatted questions** into the eCampus quiz template, in a Reformatted questions tab of the same Doc, with the latest changes highlighted. The original questions are never changed.
 * **Creates the quizzes in Canvas**, as Classic Quizzes or New Quizzes, in one course or several at once.
 
-**What changed in the latest version** is listed on the [release page](https://github.com/extrasnow75-bit/Canvas-Quiz-Creator/releases/latest), so this article does not carry version history.
+**What changed in the latest version** is listed on the [release page](https://github.com/extrasnow75-bit/Canvas-Quiz-Builder/releases/latest), so this article does not carry version history.
 
 **Every quiz is created unpublished.** The app copies the questions, answers and points it is given. It does not set due dates, availability, attempts or time limits, and it does not decide which answers are correct. **A person checks each quiz in Canvas before students see it.**
 
@@ -22,13 +22,13 @@ The app **adds** quizzes to a course. It never edits, replaces or deletes a quiz
 
 **This is a desktop app that you install on your computer.** It does not require any coding tools or know-how to use.
 
-**Download:** [Canvas Quiz Creator releases page](https://github.com/extrasnow75-bit/Canvas-Quiz-Creator/releases/latest)
+**Download:** [Canvas Quiz Builder releases page](https://github.com/extrasnow75-bit/Canvas-Quiz-Builder/releases/latest)
 
 The release page offers three files, and its own **Download** section at the top names them and links them directly. Take the one for your computer:
 
-* **Windows:** `Canvas-Quiz-Creator-WINDOWS-<version>.exe`
-* **Mac — newer (2020 and later, Apple Silicon):** `Canvas-Quiz-Creator-MAC-APPLE-SILICON-<version>.dmg`
-* **Mac — older (2019 and earlier, Intel):** `Canvas-Quiz-Creator-MAC-INTEL-<version>.dmg`
+* **Windows:** `Canvas-Quiz-Builder-WINDOWS-<version>.exe`
+* **Mac — newer (2020 and later, Apple Silicon):** `Canvas-Quiz-Builder-MAC-APPLE-SILICON-<version>.dmg`
+* **Mac — older (2019 and earlier, Intel):** `Canvas-Quiz-Builder-MAC-INTEL-<version>.dmg`
 
 **If your Mac is only a few years old, take the newer one.** Every Mac sold since late 2020 uses Apple Silicon, so that is the right file for most people. To be sure: click the Apple menu, then **About This Mac**. A line reading **Chip — Apple M1**, M2, M3 or M4 means the newer file. A line reading **Processor** with Intel in it means the older one.
 
@@ -36,10 +36,10 @@ The **Assets** section further down the release page holds the same three files.
 
 **On Windows:** double-click the `.exe` to install. Windows will show a blue screen saying **"Windows protected your PC."** Click **More info**, then **Run anyway**. It appears because the app was built in-house rather than distributed through the Microsoft Store, not because anything is wrong with it. You will see it again each time you install a new version.
 
-**On a Mac:** open the `.dmg` and drag **Canvas Quiz Creator** into the Applications folder shown beside it. The first time you open it, macOS will refuse — usually saying the app *"is damaged and can't be opened"* or is from an unidentified developer. The app is fine; macOS says this about anything not distributed through the App Store. Open **Terminal** (Applications → Utilities), paste this line, and press Return:
+**On a Mac:** open the `.dmg` and drag **Canvas Quiz Builder** into the Applications folder shown beside it. The first time you open it, macOS will refuse — usually saying the app *"is damaged and can't be opened"* or is from an unidentified developer. The app is fine; macOS says this about anything not distributed through the App Store. Open **Terminal** (Applications → Utilities), paste this line, and press Return:
 
 ```
-xattr -dr com.apple.quarantine "/Applications/Canvas Quiz Creator.app"
+xattr -dr com.apple.quarantine "/Applications/Canvas Quiz Builder.app"
 ```
 
 Then open the app normally. You need to do this once for each version you install.
@@ -52,7 +52,7 @@ Everything here goes in the **Initial setup** panel at the top of the app. Each 
 
 The app reads the quiz questions from your Google Docs and writes the tidied questions to a Reformatted questions tab. 
 
-Click *Sign in with Google*. Your normal browser opens. The first time, Google shows a warning that the app is unverified: choose *Advanced*, then Go to *Canvas Quiz Creator*. On the next screen, tick every box before choosing Continue — the app needs to read your Google Drive and edit Google Docs. Google asks you to sign in again about once a week; that is expected for apps still in testing.
+Click *Sign in with Google*. Your normal browser opens. The first time, Google shows a warning that the app is unverified: choose *Advanced*, then Go to *Canvas Quiz Builder*. On the next screen, tick every box before choosing Continue — the app needs to read your Google Drive and edit Google Docs. Google asks you to sign in again about once a week; that is expected for apps still in testing.
 
 Google sign-in is open to a limited list of users. As of this writing, all eCampus IDCs, QA, and developers have access. eCampusmaintenance also has access. To be added to the list, email gregsnow@boisestate.edu and request permission.
 
@@ -92,7 +92,7 @@ Choose *Classic Quizzes* or *New Quizzes* for every quiz at once, then change an
 
 ### Step 3: Check and fix the questions
 
-Step 3 counts the questions that are ready, the problems the app can fix automatically, and the problems that need a person. It also lists anything to do in Canvas after uploading, such as adding an image, a hot spot question or questions from an item bank. The full list of what is fixed and what is ignored, with before-and-after examples, is in [Canvas Quiz Creator: How Poor Quiz Formatting Is Fixed](https://docs.google.com/document/d/153Y91yMG7FFzfrkw6O8oQRBavEzxgz9reg-13tpzdpg/edit).
+Step 3 counts the questions that are ready, the problems the app can fix automatically, and the problems that need a person. It also lists anything to do in Canvas after uploading, such as adding an image, a hot spot question or questions from an item bank. The full list of what is fixed and what is ignored, with before-and-after examples, is in [Canvas Quiz Builder: How Poor Quiz Formatting Is Fixed](https://docs.google.com/document/d/153Y91yMG7FFzfrkw6O8oQRBavEzxgz9reg-13tpzdpg/edit).
 
 ### Step 4: Select Canvas courses to push quizzes to
 
@@ -130,7 +130,7 @@ Note that questions must be in the eCampus quiz template format: [Template Quiz]
 
 | **Classic Quizzes** |  |  |
 | :---- | :---- | :---- |
-| **Canvas question type** | **eCampus template** | **Canvas Quiz Creator** |
+| **Canvas question type** | **eCampus template** | **Canvas Quiz Builder** |
 | Multiple Choice | Yes (no Type line) | Builds it |
 | True/False | Yes (no Type line) | Builds it |
 | Multiple Answers | Yes (Type: MA) | Builds it |
@@ -146,7 +146,7 @@ Note that questions must be in the eCampus quiz template format: [Template Quiz]
 
 | **New Quizzes** |  |  |
 | :---- | :---- | :---- |
-| **Canvas question type** | **eCampus template** | **Canvas Quiz Creator** |
+| **Canvas question type** | **eCampus template** | **Canvas Quiz Builder** |
 | Multiple Choice | Yes (no Type line) | Builds it |
 | True or False | Yes (no Type line) | Builds it |
 | Multiple Answer | Yes (Type: MA) | Builds it |
@@ -198,13 +198,15 @@ The app checks for a newer version when it starts and shows a bar at the top if 
 
 Updates are never installed automatically. Download the new version and install it over the old one — your Google sign-in, Canvas token and Gemini key are kept.
 
-**On Windows: do not uninstall the old version first, and accept the folder the installer offers. Close Canvas Quiz Creator before you run the installer**, or Windows reports that files are in use and the install fails.
+**On Windows: do not uninstall the old version first, and accept the folder the installer offers. Close Canvas Quiz Builder before you run the installer**, or Windows reports that files are in use and the install fails.
 
 **On a Mac:** drag the new app into Applications and choose **Replace** when asked, then run the Terminal line under **The Tool** again.
 
+**Updating from Canvas Quiz Creator (v0.4.1 or earlier):** the app was renamed Canvas Quiz Builder in v0.5.0. On Windows, install over the old version as usual; everything is kept. On a Mac, the new app does not replace the old one: drag Canvas Quiz Creator to the Trash, and the first time you open Canvas Quiz Builder, sign in to Google and paste your Canvas token (and Gemini key) again.
+
 ## Related References
 
-* [Canvas Quiz Creator: How Poor Quiz Formatting Is Fixed](https://docs.google.com/document/d/153Y91yMG7FFzfrkw6O8oQRBavEzxgz9reg-13tpzdpg/edit) — every fix, with before-and-after examples, and the formatting the app ignores
+* [Canvas Quiz Builder: How Poor Quiz Formatting Is Fixed](https://docs.google.com/document/d/153Y91yMG7FFzfrkw6O8oQRBavEzxgz9reg-13tpzdpg/edit) — every fix, with before-and-after examples, and the formatting the app ignores
 * [eCampus quiz template (Template Quiz)](https://docs.google.com/document/d/140akYR1xZSXZq-2mk0zt5LP0uDtKmCth9BX8Hfs73Bo/edit?tab=t.0#heading=h.qet84pprm5t9) — the question format and a template for each question type
 * [Quiz reference documents (Google Drive folder)](https://drive.google.com/drive/folders/1_FpLDLQJFXBKk3Rf1HXsM9l3bXMy40rF?usp=sharing) — the quiz templates, the Quiz Questions Extraction Template, converting numbered lists, and the Classic and New Quizzes comparison
 * [Canvas Extractor Tools](https://github.com/extrasnow75-bit/canvas-extractor-tools) — for getting quiz questions *out* of Canvas into a Google Doc
@@ -226,7 +228,7 @@ To request a feature or report a bug, use the [App Suggestions Document](https:/
 
 ## Getting the App Running
 
-The code is at [github.com/extrasnow75-bit/Canvas-Quiz-Creator](https://github.com/extrasnow75-bit/Canvas-Quiz-Creator). It is an Electron app (electron-vite, React, TypeScript, Tailwind). With Node.js installed: npm install, then npm run dev to run it, npm test for the tests, and npm run typecheck.
+The code is at [github.com/extrasnow75-bit/Canvas-Quiz-Builder](https://github.com/extrasnow75-bit/Canvas-Quiz-Builder). It is an Electron app (electron-vite, React, TypeScript, Tailwind). With Node.js installed: npm install, then npm run dev to run it, npm test for the tests, and npm run typecheck.
 
 Google sign-in needs the OAuth client secret in .env.local (MAIN_VITE_GOOGLE_CLIENT_SECRET; copy .env.example). The client ID is in electron/ipc/googleConfig.ts. **Never commit .env.local**: the repository is public, and Google revokes a committed secret, which stops every installed copy signing in. For releases the secret lives only in the GitHub repository secret MAIN_VITE_GOOGLE_CLIENT_SECRET.
 

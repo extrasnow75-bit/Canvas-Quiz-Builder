@@ -254,7 +254,7 @@ export function SetupPanel(p: Props) {
             <>
               <p className="text-[13px] text-gray-600 mb-2.5">
                 In Canvas, go to <span className="font-bold text-gray-800">Account → Settings → New Access Token</span>, give it
-                a purpose like “Quiz Creator” and an expiry date, then paste it here. It is kept in your computer’s keychain and
+                a purpose like “Quiz Builder” and an expiry date, then paste it here. It is kept in your computer’s keychain and
                 only ever sent to your Canvas site.
               </p>
               <div className="relative mb-2.5">

@@ -167,14 +167,14 @@ jobs:
           ver="${TAG#v}"
           cd artifacts
           for f in *.exe; do
-            mv -- "$f" "Canvas-Quiz-Creator-WINDOWS-$ver.exe"
+            mv -- "$f" "Canvas-Quiz-Builder-WINDOWS-$ver.exe"
           done
           for f in *.dmg; do
             case "$f" in
               *arm64*) arch="APPLE-SILICON" ;;
               *)       arch="INTEL" ;;
             esac
-            mv -- "$f" "Canvas-Quiz-Creator-MAC-$arch-$ver.dmg"
+            mv -- "$f" "Canvas-Quiz-Builder-MAC-$arch-$ver.dmg"
           done
           ls -1
           test "$(ls -1 | wc -l)" -eq 3
@@ -194,11 +194,11 @@ jobs:
           cat > notes.md <<'NOTES'
           ## Download
 
-          **Windows:** [Canvas-Quiz-Creator-WINDOWS-__VER__.exe](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Creator-WINDOWS-__VER__.exe)
+          **Windows:** [Canvas-Quiz-Builder-WINDOWS-__VER__.exe](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Builder-WINDOWS-__VER__.exe)
 
-          **Mac — newer (2020 and later, Apple Silicon):** [Canvas-Quiz-Creator-MAC-APPLE-SILICON-__VER__.dmg](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Creator-MAC-APPLE-SILICON-__VER__.dmg)
+          **Mac — newer (2020 and later, Apple Silicon):** [Canvas-Quiz-Builder-MAC-APPLE-SILICON-__VER__.dmg](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Builder-MAC-APPLE-SILICON-__VER__.dmg)
 
-          **Mac — older (2019 and earlier, Intel):** [Canvas-Quiz-Creator-MAC-INTEL-__VER__.dmg](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Creator-MAC-INTEL-__VER__.dmg)
+          **Mac — older (2019 and earlier, Intel):** [Canvas-Quiz-Builder-MAC-INTEL-__VER__.dmg](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Builder-MAC-INTEL-__VER__.dmg)
 
           **If your Mac is only a few years old, take the newer one.** Every Mac sold since late
           2020 uses Apple Silicon, so that is the right file for most people.
@@ -213,7 +213,7 @@ jobs:
 
           ## Watch the walkthrough
 
-          ![A walkthrough video of Canvas Quiz Creator is coming soon.](https://raw.githubusercontent.com/__REPO__/main/docs/video-thumbnail-walkthrough-soon.png)
+          ![A walkthrough video of Canvas Quiz Builder is coming soon.](https://raw.githubusercontent.com/__REPO__/main/docs/video-thumbnail-walkthrough-soon.png)
 
           A video that walks through the app is coming soon.
 
@@ -232,14 +232,14 @@ jobs:
 
           ## Installing on a Mac
 
-          [![A short video that shows how to install Canvas Quiz Creator on a Mac. Click the picture to watch it.](https://raw.githubusercontent.com/__REPO__/main/docs/video-thumbnail-mac-install.png)](https://boisestate.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=94d8cad5-1963-44fb-a66d-b507015e0d6e)
+          [![A short video that shows how to install Canvas Quiz Builder on a Mac. Click the picture to watch it.](https://raw.githubusercontent.com/__REPO__/main/docs/video-thumbnail-mac-install.png)](https://boisestate.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=94d8cad5-1963-44fb-a66d-b507015e0d6e)
 
           - Click the picture to watch the video. It opens on Panopto in your web browser, and you
             do not need to sign in.
           - Note that the video shows the installation of the Canvas Extractor Tools app, but the
             steps are the same.
 
-          Open the `.dmg` file and drag **Canvas Quiz Creator** into the Applications folder
+          Open the `.dmg` file and drag **Canvas Quiz Builder** into the Applications folder
           shown beside it.
 
           The first time you open the app, macOS will refuse it — usually saying the app
@@ -249,7 +249,7 @@ jobs:
           press Return:
 
           ```
-          xattr -dr com.apple.quarantine "/Applications/Canvas Quiz Creator.app"
+          xattr -dr com.apple.quarantine "/Applications/Canvas Quiz Builder.app"
           ```
 
           Then open the app normally. You will need to do this once per version you install.
@@ -261,9 +261,20 @@ jobs:
           Applications and choose **Replace** when asked. Your Canvas token, Gemini key and
           Google sign-in are kept either way, so there is nothing to set up again.
 
+          **Coming from Canvas Quiz Creator (v0.4.1 or earlier)?** The app was renamed Canvas Quiz
+          Builder in v0.5.0, so this one update is a little different:
+
+          - **On Windows**, run the installer over the old version as usual. It replaces Canvas
+            Quiz Creator, and your settings, sign-in and keys are kept. If you had the old app
+            pinned to the taskbar, pin the new one.
+          - **On a Mac**, the new app does not replace the old one, because the name is
+            different. Drag **Canvas Quiz Builder** into Applications, then drag **Canvas Quiz
+            Creator** to the Trash. The first time you open the new app, sign in to Google and paste
+            your Canvas token (and Gemini key) again: macOS keeps them locked to the old name.
+
           Two things to get right on Windows:
 
-          - **Close Canvas Quiz Creator before you run the installer**, or Windows reports that
+          - **Close Canvas Quiz Builder before you run the installer**, or Windows reports that
             files are in use and the install fails.
           - **Accept the install folder the installer offers.** It lets you change it, and
             choosing a different one leaves two copies installed side by side with no way to
@@ -274,7 +285,7 @@ jobs:
           ## Signing in to Google
 
           The first time you sign in, Google shows a warning that the app is unverified. Choose
-          **Advanced**, then **Go to Canvas Quiz Creator**. On the next screen, tick every box
+          **Advanced**, then **Go to Canvas Quiz Builder**. On the next screen, tick every box
           before choosing Continue. Google asks you to sign in again about once a week; that is
           expected.
 
@@ -366,13 +377,13 @@ jobs:
             echo "Release $TAG already exists — updating it."
             gh release edit "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Canvas Quiz Creator $TAG" \
+              --title "Canvas Quiz Builder $TAG" \
               --notes-file notes.md \
               ${prerelease:+--prerelease}
           else
             gh release create "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Canvas Quiz Creator $TAG" \
+              --title "Canvas Quiz Builder $TAG" \
               --notes-file notes.md \
               $prerelease
           fi

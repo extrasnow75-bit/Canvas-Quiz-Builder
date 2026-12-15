@@ -1,5 +1,5 @@
 /**
- * Google OAuth configuration for the Canvas Quiz Creator desktop app.
+ * Google OAuth configuration for the Canvas Quiz Builder desktop app.
  *
  * The Docs API must be enabled as well as the Drive API: questions are read with documents.get,
  * which the drive.readonly scope below already authorises.

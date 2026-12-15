@@ -146,7 +146,7 @@ export default function App() {
     <DrivePickerProvider>
       <div className="flex flex-col h-screen bg-slate-50 font-sans text-gray-900">
         <div id="app-shell" className="flex flex-col flex-1 min-h-0">
-          <AppBanner title="The Canvas Quiz Creator App" tagline="Streamlined quiz workflow" />
+          <AppBanner title="The Canvas Quiz Builder App" tagline="Streamlined quiz workflow" />
 
           <nav
             aria-label="App controls"
