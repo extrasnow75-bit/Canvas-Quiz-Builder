@@ -5,13 +5,11 @@ import { QuizBuilder } from './components/QuizBuilder'
 import { HelpCenter } from './components/HelpCenter'
 import { UpdateBanner } from './components/UpdateBanner'
 import { ZoomControl } from './components/ZoomControl'
+import { AppBanner, CanvasMark, GoogleDocMark, RibbonArrow, RibbonIcon, RibbonSteps } from './components/AppBanner'
 import { cleanErrorMessage } from './components/ErrorText'
 import { googleSignedIn } from './components/googleView'
 import { DrivePickerProvider } from './contexts/DrivePickerContext'
 import type { GoogleCheckState, GoogleStatus } from './types'
-
-/** Read once: the platform cannot change while the app runs. */
-const isMac = window.api?.app?.platform === 'darwin'
 
 /**
  * The window, laid out as Canvas Extractor Tools is: a brand-blue title bar, a white strip with
@@ -148,19 +146,22 @@ export default function App() {
     <DrivePickerProvider>
       <div className="flex flex-col h-screen bg-slate-50 font-sans text-gray-900">
         <div id="app-shell" className="flex flex-col flex-1 min-h-0">
-          <header
-            className={`flex items-center justify-between pr-4 bg-brand text-white flex-shrink-0 ${isMac ? 'pl-20' : 'pl-4'}`}
-            style={{ height: 36, WebkitAppRegion: 'drag' } as React.CSSProperties}
-          >
-            <h1 className="text-sm font-black tracking-wide m-0">Canvas Quiz Creator</h1>
-          </header>
+          <AppBanner title="The Canvas Quiz Creator App" tagline="Streamlined quiz workflow" />
 
           <nav
             aria-label="App controls"
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 min-h-11 py-1.5 bg-white border-b border-gray-200 flex-shrink-0"
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
           >
-            <span className="text-xs text-gray-600">Turn quiz questions in a Google Doc into Canvas quizzes</span>
+            <RibbonSteps label="Turn quiz questions in a Google Doc into Canvas quizzes">
+              <RibbonIcon>
+                <GoogleDocMark />
+              </RibbonIcon>
+              <RibbonArrow />
+              <RibbonIcon>
+                <CanvasMark />
+              </RibbonIcon>
+            </RibbonSteps>
             <div className="flex flex-wrap items-center gap-3">
               <ZoomControl />
               <button
