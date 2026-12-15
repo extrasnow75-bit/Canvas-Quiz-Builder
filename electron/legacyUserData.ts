@@ -11,18 +11,43 @@
  * On Windows the saved sign-ins and keys carry over. On a Mac they are encrypted with a key that
  * macOS files under the app's name, so after the rename they cannot be read: the app treats them
  * as not set and asks for them again, once. Other settings carry over on both.
+ *
+ * The old folder is used only by the installed app (a dev run keeps its own folder, so it never
+ * rewrites the installed app's saved keys), only when it is a real folder rather than a link to
+ * somewhere else, and only while the new folder has no settings of its own.
  */
 import { app } from 'electron'
-import { existsSync } from 'fs'
+import { lstatSync, existsSync } from 'fs'
 import { join } from 'path'
 
 export const LEGACY_FOLDER_NAME = 'Canvas Quiz Creator'
 
-/** The old settings folder, if there is one. Kept pure so it can be tested without Electron. */
-export function legacyUserDataDir(appData: string, exists: (path: string) => boolean): string | null {
-  const dir = join(appData, LEGACY_FOLDER_NAME)
-  return exists(dir) ? dir : null
+export interface FolderCheck {
+  /** True for a real directory; false for a file, a symbolic link or nothing there. */
+  isRealFolder: (path: string) => boolean
+  exists: (path: string) => boolean
 }
 
-const legacy = legacyUserDataDir(app.getPath('appData'), existsSync)
-if (legacy) app.setPath('userData', legacy)
+/** The old settings folder to use, if any. Kept pure so it can be tested without Electron. */
+export function legacyUserDataDir(appData: string, currentUserData: string, fs: FolderCheck): string | null {
+  const dir = join(appData, LEGACY_FOLDER_NAME)
+  if (dir === currentUserData) return null
+  if (!fs.isRealFolder(dir)) return null
+  // Someone who has already used the new name keeps the new folder.
+  if (fs.exists(join(currentUserData, 'settings.json'))) return null
+  return dir
+}
+
+const realFolder = (path: string): boolean => {
+  try {
+    const s = lstatSync(path)
+    return s.isDirectory() && !s.isSymbolicLink()
+  } catch {
+    return false
+  }
+}
+
+if (app.isPackaged) {
+  const legacy = legacyUserDataDir(app.getPath('appData'), app.getPath('userData'), { isRealFolder: realFolder, exists: existsSync })
+  if (legacy) app.setPath('userData', legacy)
+}

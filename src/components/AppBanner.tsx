@@ -27,9 +27,11 @@ function useZoomFactor(): number {
   React.useEffect(() => {
     const zoom = window.api?.app
     if (!zoom?.getZoom || !zoom.onZoomChanged) return
+    // The saved level is read once at start; a change that arrives first is newer, so it wins.
     let live = true
-    zoom.getZoom().then((z) => { if (live) setLevel(z.level) }).catch(() => {})
-    const stop = zoom.onZoomChanged((next) => setLevel(next))
+    let changed = false
+    zoom.getZoom().then((z) => { if (live && !changed) setLevel(z.level) }).catch(() => {})
+    const stop = zoom.onZoomChanged((next) => { changed = true; setLevel(next) })
     return () => { live = false; stop() }
   }, [])
   return 1.2 ** level

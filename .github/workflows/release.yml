@@ -264,9 +264,9 @@ jobs:
           **Coming from Canvas Quiz Creator (v0.4.1 or earlier)?** The app was renamed Canvas Quiz
           Builder in v0.5.0, so this one update is a little different:
 
-          - **On Windows**, run the installer over the old version as usual. It replaces Canvas
-            Quiz Creator, and your settings, sign-in and keys are kept. If you had the old app
-            pinned to the taskbar, pin the new one.
+          - **On Windows**, close Canvas Quiz Creator, then run the installer over it as usual.
+            It replaces Canvas Quiz Creator, and your settings, sign-in and keys are kept. If you
+            had the old app pinned to the taskbar, pin the new one.
           - **On a Mac**, the new app does not replace the old one, because the name is
             different. Drag **Canvas Quiz Builder** into Applications, then drag **Canvas Quiz
             Creator** to the Trash. The first time you open the new app, sign in to Google and paste
@@ -274,8 +274,9 @@ jobs:
 
           Two things to get right on Windows:
 
-          - **Close Canvas Quiz Builder before you run the installer**, or Windows reports that
-            files are in use and the install fails.
+          - **Close the app before you run the installer** (Canvas Quiz Creator, if you are
+            updating from v0.4.1 or earlier), or Windows reports that files are in use and the
+            install fails.
           - **Accept the install folder the installer offers.** It lets you change it, and
             choosing a different one leaves two copies installed side by side with no way to
             tell which you are opening.

@@ -83,7 +83,7 @@ async function fetchLatestVersion(): Promise<string | null> {
       headers: {
         Accept: 'application/vnd.github+json',
         // GitHub rejects API requests that do not identify themselves.
-        'User-Agent': `CanvasRubricCreator/${app.getVersion()}`,
+        'User-Agent': `CanvasQuizBuilder/${app.getVersion()}`,
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
