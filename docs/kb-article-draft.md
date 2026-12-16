@@ -182,7 +182,7 @@ Open **Initial setup**, sign in with Google, and paste your Canvas token (and, i
 
 ### Every run
 
-1. Choose the Google Doc with the questions.
+1. Open **Option A · Use a Google Doc** and choose the Doc with the questions (or use **Option B** to extract them from a Canvas course).
 1. Choose Classic Quizzes or New Quizzes. Untick any quiz you do not want; check the titles.
 1. If the app indicates that formatting needs to be fixed in the Google Doc, choose *Fix automatically*.
    1. Open the *Reformatted questions* tab, compare the highlighted lines with the original, read the *Notes from the app* at the end, and fix anything that needs a person in the Doc.
@@ -196,13 +196,17 @@ Open **Initial setup**, sign in with Google, and paste your Canvas token (and, i
 
 The app checks for a newer version when it starts and shows a bar at the top if one exists. You can also check any time from **Help Center & More → Version & updates → Check for updates**, which says plainly if the check itself failed.
 
-Updates are never installed automatically. Download the new version and install it over the old one — your Google sign-in, Canvas token and Gemini key are kept.
+Updates are never installed automatically. Download the new version from the release page and install it.
 
-**On Windows: do not uninstall the old version first, and accept the folder the installer offers. Close Canvas Quiz Builder before you run the installer**, or Windows reports that files are in use and the install fails.
+**Updating from Canvas Quiz Creator (v0.4.1 or earlier):** the app was renamed Canvas Quiz Builder in v0.5.0, so this one update is a little different.
 
-**On a Mac:** drag the new app into Applications and choose **Replace** when asked, then run the Terminal line under **The Tool** again.
+* **On Windows:** close Canvas Quiz Creator, then run the installer over it. Your settings, Google sign-in, Canvas token and Gemini key are kept. If the old app was pinned to the taskbar, that icon stops working: right-click it, choose **Unpin from taskbar**, then pin Canvas Quiz Builder.
+* **On a Mac:** the new app does not replace the old one, because the name is different. Drag **Canvas Quiz Builder** into Applications, run the Terminal line under **The Tool**, then drag **Canvas Quiz Creator** to the Trash (and out of the Dock, if it was there). Open Canvas Quiz Builder and, in **Initial setup**, sign in to Google and paste your Canvas token (and Gemini key) again. macOS keeps these locked to the old name, so you only do this once. Your other settings are kept.
 
-**Updating from Canvas Quiz Creator (v0.4.1 or earlier):** the app was renamed Canvas Quiz Builder in v0.5.0. On Windows, install over the old version as usual; everything is kept. On a Mac, the new app does not replace the old one: drag Canvas Quiz Creator to the Trash, and the first time you open Canvas Quiz Builder, sign in to Google and paste your Canvas token (and Gemini key) again.
+**Updating from Canvas Quiz Builder v0.5.0 or later:** install the new version over the old one. Your settings, Google sign-in, Canvas token and Gemini key are kept.
+
+* **On Windows:** do not uninstall the old version first, and accept the folder the installer offers. **Close the app before you run the installer**, or Windows reports that files are in use and the install fails.
+* **On a Mac:** drag the new app into Applications and choose **Replace** when asked, then run the Terminal line under **The Tool** again.
 
 ## Related References
 

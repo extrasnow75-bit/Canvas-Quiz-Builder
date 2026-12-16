@@ -29,7 +29,7 @@ export function OptionHeader(props: {
           <span className="text-[10.5px] font-black tracking-wider text-white bg-brand rounded-md px-2 py-1 flex-shrink-0">OPTION {props.letter}</span>
           <span className="flex-1 text-[14px] font-black text-gray-900">{props.title}</span>
           <span className="flex items-center gap-1 text-[12px] font-bold text-brand flex-shrink-0">
-            <span className="max-sm:sr-only">{props.open ? 'Close' : 'Open'}</span>
+            <span className="max-sm:hidden" aria-hidden="true">{props.open ? 'Close' : 'Open'}</span>
             <ChevronDown className={`w-4 h-4 transition-transform ${props.open ? 'rotate-180' : ''}`} aria-hidden="true" />
           </span>
         </button>

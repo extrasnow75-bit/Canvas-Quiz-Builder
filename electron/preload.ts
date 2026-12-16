@@ -38,6 +38,8 @@ contextBridge.exposeInMainWorld('api', {
     checkUpdate: () => invoke('app:checkUpdate'),
     checkUpdateNow: () => invoke('app:checkUpdateNow'),
     openReleases: () => invoke('app:openReleases'),
+    renameNotice: () => invoke('app:renameNotice'),
+    dismissRenameNotice: () => invoke('app:dismissRenameNotice'),
     getZoom: () => invoke('app:getZoom'),
     stepZoom: (delta: number) => invoke('app:stepZoom', delta),
     resetZoom: () => invoke('app:resetZoom'),

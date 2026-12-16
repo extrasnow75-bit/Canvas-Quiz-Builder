@@ -39,24 +39,50 @@ function useZoomFactor(): number {
 
 export function AppBanner({ title, tagline }: { title: string; tagline: string }) {
   const clearance = `${Math.round(CONTROLS_CLEARANCE / useZoomFactor())}px`
+  const labelFits = useLabelFits()
   return (
+    // Three columns: the title in the middle, "Part of the IDS TOOLKIT" in the right one. The side
+    // columns share what the title leaves, so the label can never run into the title; when its column
+    // is too narrow (a small window or large text) it is shown to screen readers only.
     <header
-      className="bg-[#0033a0] text-white py-6 px-8 sm:px-12 flex items-center justify-center shadow-lg z-50 relative flex-shrink-0"
+      className="bg-[#0033a0] text-white py-6 px-8 sm:px-12 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 shadow-lg z-50 relative flex-shrink-0"
       style={{ WebkitAppRegion: 'drag', ...(isMac ? { paddingLeft: clearance } : { paddingRight: clearance }) } as unknown as React.CSSProperties}
     >
-      <div className="text-center">
+      <span aria-hidden="true" />
+      <div className="text-center min-w-0">
         <h1 className="text-xl font-black m-0">{title}</h1>
         <p className="text-xs text-blue-100 m-0">{tagline}</p>
       </div>
-      {/* Hidden at narrow widths on Windows and Linux, where it would slide under the window controls. */}
-      <p
-        className={`text-xs text-blue-200 font-medium absolute m-0 ${isMac ? 'right-8 sm:right-12' : 'hidden lg:block'}`}
-        style={isMac ? undefined : { right: clearance }}
-      >
-        Part of the IDS TOOLKIT
-      </p>
+      <div ref={labelFits.cell} className="min-w-0 flex justify-end relative overflow-hidden">
+        <p className={`text-xs text-blue-200 font-medium m-0 whitespace-nowrap ${labelFits.fits ? '' : 'sr-only'}`}>{LABEL}</p>
+        {/* Measures the label's width without showing it. */}
+        <span ref={labelFits.probe} aria-hidden="true" className="text-xs font-medium whitespace-nowrap absolute invisible pointer-events-none">
+          {LABEL}
+        </span>
+      </div>
     </header>
   )
+}
+
+const LABEL = 'Part of the IDS TOOLKIT'
+
+/** Whether the label fits in its column, rechecked whenever the column or the text size changes. */
+function useLabelFits() {
+  const cell = React.useRef<HTMLDivElement>(null)
+  const probe = React.useRef<HTMLSpanElement>(null)
+  const [fits, setFits] = React.useState(true)
+  React.useEffect(() => {
+    const c = cell.current
+    const pr = probe.current
+    if (!c || !pr || typeof ResizeObserver === 'undefined') return
+    const check = () => setFits(pr.offsetWidth <= c.clientWidth)
+    const ro = new ResizeObserver(check)
+    ro.observe(c)
+    ro.observe(pr)
+    check()
+    return () => ro.disconnect()
+  }, [])
+  return { cell, probe, fits }
 }
 
 /** One step of the workflow: a white 40px tile, as in Canvas Rubric Creator's ribbon. */

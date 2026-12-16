@@ -47,7 +47,13 @@ const realFolder = (path: string): boolean => {
   }
 }
 
+/** True when this run uses the old Canvas Quiz Creator folder, i.e. the person updated from it. */
+export let usingLegacyFolder = false
+
 if (app.isPackaged) {
   const legacy = legacyUserDataDir(app.getPath('appData'), app.getPath('userData'), { isRealFolder: realFolder, exists: existsSync })
-  if (legacy) app.setPath('userData', legacy)
+  if (legacy) {
+    app.setPath('userData', legacy)
+    usingLegacyFolder = true
+  }
 }

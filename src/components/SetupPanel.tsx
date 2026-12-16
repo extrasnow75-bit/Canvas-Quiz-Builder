@@ -60,6 +60,22 @@ export function SetupPanel(p: Props) {
   const [saving, setSaving] = useState(false)
   const headerRef = useRef<HTMLButtonElement>(null)
   const id = useId()
+  const [renameNotice, setRenameNotice] = useState(false)
+
+  useEffect(() => {
+    window.api.app.renameNotice?.().then(setRenameNotice).catch(() => {})
+  }, [])
+
+  const dismissRenameNotice = () => {
+    setRenameNotice(false)
+    void window.api.app.dismissRenameNotice?.().catch(() => {})
+  }
+
+  // Once everything is set up again, the note has done its job.
+  useEffect(() => {
+    if (renameNotice && complete) dismissRenameNotice()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renameNotice, complete])
 
   // Open again whenever something goes missing, e.g. the Google sign-in expires.
   useEffect(() => {
@@ -121,6 +137,21 @@ export function SetupPanel(p: Props) {
       </h2>
 
       <div id={`${id}-body`} hidden={!isOpen} className="bg-white border border-gray-200 border-t-0 rounded-b-2xl p-3.5 space-y-3">
+        {renameNotice && (
+          <div role="note" className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-[13px] text-blue-900 flex items-start gap-3">
+            <p className="m-0 flex-1">
+              <b>Canvas Quiz Creator is now Canvas Quiz Builder.</b> Because of the new name, your Mac needs your Google
+              sign-in, Canvas token and Gemini key once more. Your other settings are kept.
+            </p>
+            <button
+              type="button"
+              onClick={dismissRenameNotice}
+              className="flex-shrink-0 text-[12px] font-bold text-brand underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              Got it
+            </button>
+          </div>
+        )}
         {/* Google */}
         <section
           aria-labelledby={`${id}-google`}

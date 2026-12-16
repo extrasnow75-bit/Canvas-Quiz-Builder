@@ -57,7 +57,7 @@ export function isGoogleSecretConfigured(): boolean {
  *     once a week. getAccessToken() clears the dead sign-in and tells the window, which asks the
  *     person to sign in again rather than looking signed in while every Doc fails.
  *   - Google shows an "unverified app" warning on the first sign-in (Advanced → Go to Canvas Quiz
- *     Creator). The Help Center says so.
+ *     Builder). The Help Center says so.
  *   - Do not **publish** the consent screen: with a restricted scope that requires an annual
  *     third-party security assessment, which is expensive.
  *   - The alternative, if the university will host it: an **Internal** consent screen in a Cloud

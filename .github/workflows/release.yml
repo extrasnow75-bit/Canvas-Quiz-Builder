@@ -192,6 +192,10 @@ jobs:
         # "unsigned build" and "SmartScreen" name nothing they can match to their display.
         run: |
           cat > notes.md <<'NOTES'
+          **Canvas Quiz Creator is now called Canvas Quiz Builder.** It is the same app with a new
+          name. If you are updating from Canvas Quiz Creator (v0.4.1 or earlier), read **Already
+          have an earlier version?** below before you install.
+
           ## Download
 
           **Windows:** [Canvas-Quiz-Builder-WINDOWS-__VER__.exe](https://github.com/__REPO__/releases/download/v__VER__/Canvas-Quiz-Builder-WINDOWS-__VER__.exe)
@@ -256,21 +260,27 @@ jobs:
 
           ## Already have an earlier version?
 
-          **You do not need to uninstall it first.** On Windows, run the installer over the top
-          of it — it finds the existing copy and replaces it. On a Mac, drag the new app into
-          Applications and choose **Replace** when asked. Your Canvas token, Gemini key and
-          Google sign-in are kept either way, so there is nothing to set up again.
-
           **Coming from Canvas Quiz Creator (v0.4.1 or earlier)?** The app was renamed Canvas Quiz
           Builder in v0.5.0, so this one update is a little different:
 
-          - **On Windows**, close Canvas Quiz Creator, then run the installer over it as usual.
-            It replaces Canvas Quiz Creator, and your settings, sign-in and keys are kept. If you
-            had the old app pinned to the taskbar, pin the new one.
-          - **On a Mac**, the new app does not replace the old one, because the name is
-            different. Drag **Canvas Quiz Builder** into Applications, then drag **Canvas Quiz
-            Creator** to the Trash. The first time you open the new app, sign in to Google and paste
-            your Canvas token (and Gemini key) again: macOS keeps them locked to the old name.
+          - **On Windows**, close Canvas Quiz Creator, then run the installer over it. It replaces
+            Canvas Quiz Creator, and your settings, Google sign-in, Canvas token and Gemini key are
+            kept. If the old app was pinned to the taskbar, that icon stops working: right-click
+            it, choose **Unpin from taskbar**, then pin Canvas Quiz Builder.
+          - **On a Mac**, the new app does not replace the old one, because the name is different:
+            1. Drag **Canvas Quiz Builder** into Applications.
+            2. Run the Terminal line under **Installing on a Mac** above. It names the new app.
+            3. Drag **Canvas Quiz Creator** to the Trash. If it was in your Dock, drag it out of
+               the Dock and add Canvas Quiz Builder instead.
+            4. Open Canvas Quiz Builder. In **Initial setup**, sign in to Google and paste your
+               Canvas token (and Gemini key) again. macOS keeps these locked to the old name, so
+               you only do this once. Your other settings are kept.
+
+          **Updating from Canvas Quiz Builder v0.5.0 or later?** You do not need to uninstall it
+          first. On Windows, run the installer over the top of it — it finds the existing copy
+          and replaces it. On a Mac, drag the new app into Applications and choose **Replace**
+          when asked, then run the Terminal line again. Your settings, Google sign-in, Canvas
+          token and Gemini key are kept either way, so there is nothing to set up again.
 
           Two things to get right on Windows:
 

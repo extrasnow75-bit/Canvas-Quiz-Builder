@@ -175,6 +175,9 @@ declare global {
         version(): Promise<string>
         checkUpdate(): Promise<{ version: string } | null>
         checkUpdateNow(): Promise<ManualCheckResult>
+        /** True on a Mac updated from Canvas Quiz Creator, until setup is complete again or the note is dismissed. */
+        renameNotice(): Promise<boolean>
+        dismissRenameNotice(): Promise<void>
         openReleases(): Promise<void>
         getZoom(): Promise<{ level: number; min: number; max: number }>
         stepZoom(delta: number): Promise<number>

@@ -38,6 +38,8 @@ export interface Settings {
   docTabs?: Record<string, string[]>
   recentDocs?: RecentEntry[]
   recentImages?: RecentEntry[]
+  /** The Mac note about signing in again after the rename from Canvas Quiz Creator has been dealt with. */
+  renameNoticeDone?: boolean
 }
 
 export function readSettings(): Settings {

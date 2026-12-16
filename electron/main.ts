@@ -1,5 +1,5 @@
 // First, before anything reads the settings folder: keep using the folder from the old app name.
-import './legacyUserData'
+import { usingLegacyFolder } from './legacyUserData'
 import { app, BrowserWindow, ipcMain, dialog, shell, clipboard } from 'electron'
 import { join } from 'path'
 import { randomUUID } from 'crypto'
@@ -125,6 +125,9 @@ ipcMain.handle('app:version', () => app.getVersion())
 ipcMain.handle('app:checkUpdate', () => checkForUpdate())
 ipcMain.handle('app:checkUpdateNow', () => checkNow())
 ipcMain.handle('app:openReleases', () => shell.openExternal(RELEASES_PAGE))
+// After the rename, a Mac cannot read the sign-ins saved by Canvas Quiz Creator (see legacyUserData.ts).
+ipcMain.handle('app:renameNotice', () => process.platform === 'darwin' && usingLegacyFolder && !readSettings().renameNoticeDone)
+ipcMain.handle('app:dismissRenameNotice', () => updateSettings({ renameNoticeDone: true }))
 
 ipcMain.handle('app:getZoom', (e) => {
   const win = windowFor(e)
