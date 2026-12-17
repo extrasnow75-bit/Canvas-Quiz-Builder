@@ -314,6 +314,8 @@ export function formatNewQuizQuestion(item: NewQuizItem, n: number): string[] {
     }
     case 'numeric': {
       out.push(...pointsAndType(points, TYPE.numeric), line(question))
+      const calc = fileSettings(entry).calculator
+      if (calc && calc !== 'No') out.push(line(`Show on-screen calculator: ${calc}`))
       for (const a of asArray(scoring.value).map(asObject)) {
         out.push(...numericLines(numericRequirement(a)))
         const said = feedbackText(entry.answer_feedback?.[str(a.id)])

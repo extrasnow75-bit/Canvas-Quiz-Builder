@@ -248,6 +248,14 @@ describe('formatNewQuizQuestion', () => {
     ])
   })
 
+  it('keeps a numeric question\'s calculator, and writes nothing when it has none', () => {
+    const numeric = (calculator_type: string) =>
+      text(formatNewQuizQuestion(item({ interaction_type_slug: 'numeric', item_body: 'How many?', calculator_type, scoring_data: { value: [{ type: 'exactResponse', value: '5' }] } }), 1))
+    expect(numeric('scientific')).toContain('Show on-screen calculator: Scientific')
+    expect(numeric('basic')).toContain('Show on-screen calculator: Basic')
+    expect(numeric('none').some((l) => /calculator/i.test(l))).toBe(false)
+  })
+
   it('names a question kind it does not know rather than guessing', () => {
     const out = text(formatNewQuizQuestion(item({ interaction_type_slug: 'something-new', item_body: 'Q' }), 1))
     expect(out[2]).toMatch(/"something-new" question.*Check it in Canvas/)

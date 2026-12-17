@@ -287,6 +287,7 @@ function QuestionBody({ q }: { q: Question }) {
       return (
         <p className="mt-2 text-[13px] text-gray-800 m-0">
           {all.length > 1 ? 'Accepted answers' : 'Answer'}: <b>{all.length ? all.map(describe).join(' · or · ') : 'No answer'}</b>
+          {q.calculator ? ` · ${q.calculator} calculator shown` : ''}
         </p>
       )
     }
@@ -295,7 +296,7 @@ function QuestionBody({ q }: { q: Question }) {
       const parts = [
         f?.fileLimit ? `up to ${f.fileLimit} file${f.fileLimit === 1 ? '' : 's'}` : 'any number of files',
         f?.fileTypes.length ? `types: ${f.fileTypes.join(', ')}` : 'any file type',
-        f?.showCalculator ? 'calculator shown' : null,
+        q.calculator ? `${q.calculator} calculator shown` : null,
       ].filter(Boolean)
       return <p className="mt-2 text-[13px] text-gray-700 m-0">Students upload {parts.join(' · ')}.</p>
     }

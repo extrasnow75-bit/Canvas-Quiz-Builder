@@ -140,7 +140,7 @@ Note that questions must be in the eCampus quiz template format: [Template Quiz]
 | File Upload | Yes (Type: File) | Builds it. Classic has no calculator, file limit or file type settings, so those lines are ignored, with a warning |
 | Multiple Drop-down | Yes (Type: MD) | Builds it |
 | Text (no question) | Yes (Type: Text only) | Builds it |
-| Numerical Answer | Yes (Type: Numeric) | Builds it, with one or more accepted answers (exact, margin of error, range, precision) |
+| Numerical Answer | Yes (Type: Numeric) | Builds it, with one or more accepted answers (exact, margin of error, range, precision). Classic has no on-screen calculator, so a calculator line is ignored, with a warning |
 | Formula | Reach out to the OCD | Not built: add it by hand in Canvas |
 | Fill-in-Multiple-Blanks | Yes (Type: F, with [blank1], [blank2]) | Builds it as Fill In Multiple Blanks, or Multiple Dropdowns when every blank has a * choice |
 
@@ -153,8 +153,8 @@ Note that questions must be in the eCampus quiz template format: [Template Quiz]
 | Essay | Yes (Type: E) | Builds it |
 | Matching | Yes (Type: MT) | Builds it |
 | Categorization | Yes (Type: Categorize) | Builds it |
-| Numeric | Yes (Type: Numeric) | Builds it (exact response, margin of error, within a range, precise response) |
-| File Upload | Yes (Type: File) | Builds it, with the calculator, file limit and file type settings |
+| Numeric | Yes (Type: Numeric) | Builds it (exact response, margin of error, within a range, precise response), with the on-screen calculator when the question asks for one |
+| File Upload | Yes (Type: File) | Builds it. The optional calculator, file limit and file type lines are applied when the question includes them |
 | Text block (Text only) | Yes (Type: Text only) | Reads it, but leaves it out with a warning: add it by hand in Canvas |
 | Ordering | Yes ([ordering] … [ordering]) | Builds it (items written in the correct order) |
 | Fill in the Blank | Yes (Type: F; [blank1], [blank2] for several blanks) | Builds it, with typed answers or dropdown blanks. A typed answer is marked right only when it matches one of the listed answers exactly, so list every spelling you accept |
@@ -169,6 +169,7 @@ Notes:
 * **Fill in the Blank in New Quizzes** has three answer types for each blank: **Open Entry**, **Dropdown** and **Word Bank**. Open Entry answers are matched with **Contains** or **Exact Match**.
 * **"(manual build)"** in the template comes from the earlier quiz tool. This app builds those types except where the tables above say otherwise.
 * **If the template says to reach out to the OCD**, do that before writing the questions, whatever the app can build.
+* **On-screen calculator (New Quizzes)**: for a Numeric or File Upload question, add a line under the question. Show on-screen calculator gives students the basic calculator; Show on-screen calculator: Scientific gives them the scientific one. Leave the line out, or write Show on-screen calculator: No, for no calculator. Classic Quizzes has no per-question calculator, so the line is ignored there, with a warning.
 * **Feedback**: the template's Feedback lines (Feedback for answer a:, General feedback:, Correct answer feedback:, Incorrect answer feedback:) are uploaded with each question, in Classic and New Quizzes.
 * **Surveys**: put Quiz type: Survey (or Quiz type: Graded survey) under the quiz title, above the first question. No answer needs an asterisk, and the quiz is created as a Classic Quizzes survey.
 * **Documents from Canvas Extractor Tools** follow the template, so the app reads them as they are. The extractor's notes about questions it could not bring across, and any images or equations, are listed in step 3 under To do in Canvas.

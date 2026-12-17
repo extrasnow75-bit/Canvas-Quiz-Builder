@@ -212,7 +212,7 @@ export function formatQuestion(
       out.push(...pointsAndType(points, TYPE.essay), numbered)
       break
     case 'file_upload_question':
-      out.push(...pointsAndType(points, TYPE.file), numbered, ...fileUploadLines())
+      out.push(...pointsAndType(points, TYPE.file), numbered, ...fileUploadLines({ calculator: 'No' }))
       break
     case 'matching_question': {
       // Canvas keeps each pair's two sides in separate fields; the main text is empty. Each pair is

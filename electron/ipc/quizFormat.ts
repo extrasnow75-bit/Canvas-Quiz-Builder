@@ -30,6 +30,7 @@
  */
 import type {
   Answer,
+  Calculator,
   DocLine,
   Issue,
   NumericAnswer,
@@ -95,6 +96,15 @@ const OFF_TEMPLATE_QUESTION_RE = /^(?:(?:question|q)\s*#?\s*\d{1,4}\b|\d{1,4}\s*
 const OFF_TEMPLATE_MESSAGE =
   'This looks like a question, but it is not in the template format ("3) Question"), so it was not read. The automatic fixes can usually rewrite it.'
 const CALCULATOR_RE = /^show\s+(?:on[-\s]?screen\s+)?calculator\s*:?\s*(.*)$/i
+/**
+ * "Show on-screen calculator" alone, or with Yes or Basic, shows the basic calculator; with
+ * Scientific, the scientific one; with No, none.
+ */
+function calculatorFrom(value: string): Calculator | undefined {
+  const v = value.trim().toLowerCase()
+  if (/^(no|false|off|none)\b/.test(v)) return undefined
+  return /^scientific\b/.test(v) ? 'scientific' : 'basic'
+}
 const FILE_LIMIT_RE = /^limit\s+(?:the\s+)?(?:file\s+number|number\s+of\s+files)\s*:\s*(.*)$/i
 const FILE_TYPES_RE = /^restrict\s+file\s+types?\s*:\s*(.*)$/i
 
@@ -602,6 +612,12 @@ function absorbLine(draft: Draft, text: string, raw: DocLine, i: number, report:
       break
     }
     case 'numeric': {
+      const calc = text.match(CALCULATOR_RE)
+      if (calc) {
+        draft.inStem = false
+        q.calculator = calculatorFrom(calc[1])
+        return
+      }
       if (CHOOSE_ONE_RE.test(text)) {
         draft.inStem = false
         return
@@ -625,8 +641,8 @@ function absorbLine(draft: Draft, text: string, raw: DocLine, i: number, report:
       const types = text.match(FILE_TYPES_RE)
       if (calc || limit || types) {
         draft.inStem = false
-        q.fileUpload ??= { showCalculator: false, fileLimit: null, fileTypes: [] }
-        if (calc) q.fileUpload.showCalculator = !/^(no|false|off)$/i.test(calc[1].trim())
+        q.fileUpload ??= { fileLimit: null, fileTypes: [] }
+        if (calc) q.calculator = calculatorFrom(calc[1])
         if (limit) q.fileUpload.fileLimit = parseNumber(limit[1])
         if (types)
           q.fileUpload.fileTypes = types[1]
@@ -780,7 +796,7 @@ function finalize(draft: Draft, report: Report, survey?: ParseResult['survey']):
     case 'file_upload':
       if (q.answers.length > 0) report('warning', `${TYPE_LABELS[q.type]} questions have no answer choices, so the ${q.answers.length} listed will be left out. Delete them from the Doc, or change the question’s Type line if they should be choices.`, at)
       q.answers = []
-      if (q.type === 'file_upload') q.fileUpload ??= { showCalculator: false, fileLimit: null, fileTypes: [] }
+      if (q.type === 'file_upload') q.fileUpload ??= { fileLimit: null, fileTypes: [] }
       break
 
     case 'fill_in_blank':
@@ -1053,9 +1069,16 @@ export function engineIssues(questions: Question[], engine: QuizEngine, survey?:
         question: index,
         canvasTodo: true,
       })
+    } else if (engine === 'classic' && q.type === 'numeric' && q.calculator) {
+      out.push({
+        severity: 'warning',
+        message: 'Classic Quizzes numeric questions have no on-screen calculator, so the "Show on-screen calculator" line will be ignored. The question is still created; nothing needs to change.',
+        line: q.line,
+        question: index,
+      })
     } else if (engine === 'classic' && q.type === 'file_upload' && q.fileUpload) {
       const f = q.fileUpload
-      if (f.showCalculator || f.fileLimit !== null || f.fileTypes.length > 0)
+      if (q.calculator || f.fileLimit !== null || f.fileTypes.length > 0)
         out.push({
           severity: 'warning',
           message: 'Classic Quizzes file upload questions have no calculator, file limit or file type settings, so those lines will be ignored. The question is still created; nothing needs to change.',

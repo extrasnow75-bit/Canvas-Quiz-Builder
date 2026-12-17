@@ -71,8 +71,10 @@ export type NumericAnswer =
   | { kind: 'range'; start: number; end: number }
   | { kind: 'precision'; value: number; precision: number; precisionType: 'decimals' | 'significant' }
 
+/** The on-screen calculator a New Quizzes numeric or file upload question shows. */
+export type Calculator = 'basic' | 'scientific'
+
 export interface FileUploadOptions {
-  showCalculator: boolean
   /** Null when the number of files is not limited. */
   fileLimit: number | null
   /** File extensions without the dot, e.g. ["pdf", "docx"]. Empty when any type is allowed. */
@@ -97,6 +99,8 @@ export interface Question {
   /** Numeric: further accepted answers after the first (Canvas accepts several). */
   numericMore: NumericAnswer[]
   fileUpload: FileUploadOptions | null
+  /** Numeric and file upload: the on-screen calculator to show (New Quizzes). Absent for none. */
+  calculator?: Calculator
   /** Fill in the blank with several blanks: one entry per [name]. Empty for a single blank. */
   blanks: Blank[]
   feedback: QuestionFeedback

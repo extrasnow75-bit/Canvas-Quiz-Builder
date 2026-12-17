@@ -209,7 +209,7 @@ describe('strict about what changes what students see', () => {
 describe('the manual-build types', () => {
   it('reads file upload settings', () => {
     const r = parseQuiz(['Type: File', 'Points: 10', '1) Upload your essay.', 'Limit File number: 2', 'Restrict File Types: .pdf, docx'])
-    expect(r.questions[0].fileUpload).toEqual({ showCalculator: false, fileLimit: 2, fileTypes: ['pdf', 'docx'] })
+    expect(r.questions[0].fileUpload).toEqual({ fileLimit: 2, fileTypes: ['pdf', 'docx'] })
   })
 
   it('reads multiple dropdowns, first option correct as the template says', () => {
@@ -232,6 +232,19 @@ describe('the manual-build types', () => {
     ])
     expect(errors(r)).toEqual([])
     expect(r.questions[0].numeric).toEqual({ kind: 'margin', value: 3.14, margin: 0.01, marginType: 'absolute' })
+  })
+
+  it('reads a numeric calculator line, whether it comes before or after the requirements', () => {
+    const before = parseQuiz(['Type: Numeric', 'Points: 1', '1) Pi?', 'Show on-screen calculator: Scientific', 'Requirement: Exact response', 'Answer = 3.14'])
+    const after = parseQuiz(['Type: Numeric', 'Points: 1', '1) Pi?', 'Requirement: Exact response', 'Answer = 3.14', 'Show on-screen calculator'])
+    expect(errors(before)).toEqual([])
+    expect(before.questions[0]).toMatchObject({ text: 'Pi?', calculator: 'scientific', numeric: { kind: 'exact', value: 3.14 } })
+    expect(after.questions[0]).toMatchObject({ calculator: 'basic', numeric: { kind: 'exact', value: 3.14 } })
+    expect(engineIssues(before.questions, 'new')).toEqual([])
+    expect(engineIssues(before.questions, 'classic')).toEqual([expect.objectContaining({ severity: 'warning', message: expect.stringContaining('no on-screen calculator') })])
+    const none = parseQuiz(['Type: Numeric', 'Points: 1', '1) Pi?', 'Show on-screen calculator: No', 'Requirement: Exact response', 'Answer = 3.14'])
+    expect(none.questions[0].calculator).toBeUndefined()
+    expect(engineIssues(none.questions, 'classic')).toEqual([])
   })
 
   it('reads a text-only item, which has no number', () => {

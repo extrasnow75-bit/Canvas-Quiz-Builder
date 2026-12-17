@@ -207,7 +207,7 @@ describe('formatQuestion', () => {
       'Type: File (manual build)',
       'Points: 5',
       '3) Upload',
-      'Show on-screen calculator',
+      'Show on-screen calculator: No',
       'Limit File number:',
       'Restrict File Types:',
     ])

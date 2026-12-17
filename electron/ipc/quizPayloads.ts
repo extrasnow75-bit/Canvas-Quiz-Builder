@@ -230,7 +230,7 @@ export function newQuizItemBody(q: Question, index: number, newId: () => string)
   const entry: Record<string, unknown> = {
     title: questionTitle(q, index),
     item_body: html(q, MARK_KEYS.text, q.text),
-    calculator_type: q.fileUpload?.showCalculator ? 'basic' : 'none',
+    calculator_type: q.calculator ?? 'none',
   }
 
   switch (q.type) {
@@ -264,7 +264,7 @@ export function newQuizItemBody(q: Question, index: number, newId: () => string)
       entry.scoring_algorithm = 'None'
       break
     case 'file_upload': {
-      const f = q.fileUpload ?? { showCalculator: false, fileLimit: null, fileTypes: [] }
+      const f = q.fileUpload ?? { fileLimit: null, fileTypes: [] }
       entry.interaction_type_slug = 'file-upload'
       entry.interaction_data = { files_count: String(f.fileLimit ?? 1), restrict_count: f.fileLimit !== null }
       entry.properties = { allowed_types: f.fileTypes.join(','), restrict_types: f.fileTypes.length > 0 }

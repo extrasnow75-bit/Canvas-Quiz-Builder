@@ -126,6 +126,18 @@ describe('New Quizzes', () => {
     })
   })
 
+  it('sends the calculator a numeric or file upload question asks for', () => {
+    const numeric = (calc: string[]) => newQuizItemBody(one(['Type: Numeric', 'Points: 1', '1) Pi?', ...calc, 'Requirement: Exact response', 'Answer = 3.14']), 0, ids()).item.entry as Record<string, any>
+    expect(numeric(['Show on-screen calculator: Scientific']).calculator_type).toBe('scientific')
+    expect(numeric(['Show on-screen calculator']).calculator_type).toBe('basic')
+    expect(numeric(['Show on-screen calculator: Basic']).calculator_type).toBe('basic')
+    expect(numeric(['Show on-screen calculator: No']).calculator_type).toBe('none')
+    expect(numeric([]).calculator_type).toBe('none')
+    expect(numeric(['Show on-screen calculator: Scientific']).scoring_data.value).toHaveLength(1)
+    const file = one(['Type: File', 'Points: 5', '1) Upload.', 'Show on-screen calculator: Scientific'])
+    expect((newQuizItemBody(file, 0, ids()).item.entry as Record<string, any>).calculator_type).toBe('scientific')
+  })
+
   it('builds numeric', () => {
     const q = one(['Type: Numeric', 'Points: 1', '1) Range?', 'Requirement: Within a range', 'Range start = 1', 'Range end = 5'])
     expect(newQuizItemBody(q, 0, ids()).item.entry).toMatchObject({
