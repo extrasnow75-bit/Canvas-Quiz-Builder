@@ -1,9 +1,12 @@
-## What's new in v0.5.1
+## What's new in v0.5.2
 
-- **New name: Canvas Quiz Builder.** Version 0.5.0 renamed Canvas Quiz Creator to Canvas Quiz Builder. The app builds Canvas quizzes from questions that have already been written; it does not write questions, and the old name suggested it might. Nothing about what the app does has changed.
-- **Updating from Canvas Quiz Creator.** On Windows, close Canvas Quiz Creator and install over it: your settings, Google sign-in, Canvas token and Gemini key are kept. On a Mac, the new app does not replace the old one, because the name is different: follow the four steps under **Already have an earlier version?** below. You will sign in to Google and paste your Canvas token (and Gemini key) again once, and the app now says so in **Initial setup**.
-- **Step 1 starts with both options closed.** Open **Option A** to choose a Google Doc, or **Option B** to extract quizzes from a Canvas course.
-- **Banner fix.** "Part of the IDS TOOLKIT" no longer slips under the window buttons at small text sizes, or runs into the title at large ones. When there is no room for it, it is left out.
-- **New web address.** The app's GitHub page is now github.com/extrasnow75-bit/Canvas-Quiz-Builder. Old links still work, and earlier versions are still told about updates.
+- **On-screen calculator for Numeric questions.** In New Quizzes, a Numeric question can now show students the on-screen calculator, as File Upload questions already could. Add a line under the question:
+  - **Show on-screen calculator** gives the basic calculator.
+  - **Show on-screen calculator: Scientific** gives the scientific calculator. This now works for File Upload questions too; before, they always got the basic one.
+  - **Show on-screen calculator: No**, or no line, means no calculator.
+- **Classic Quizzes** has no calculator on single questions, so the line is ignored there, with a warning.
+- **Extracting from Canvas (Option B)** keeps a New Quizzes Numeric question's calculator. A Classic File Upload question is now written with "Show on-screen calculator: No", so building it as New Quizzes does not turn a calculator on.
 
-[See what was new in v0.5.0](https://github.com/extrasnow75-bit/Canvas-Quiz-Builder/releases/tag/v0.5.0).
+**Updating from Canvas Quiz Creator (v0.4.1 or earlier)?** Follow the steps under **Already have an earlier version?** below. On a Mac you will sign in to Google and paste your Canvas token (and Gemini key) again once.
+
+[See what was new in v0.5.1](https://github.com/extrasnow75-bit/Canvas-Quiz-Builder/releases/tag/v0.5.1).
